@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+public/monaco/
+*.tsbuildinfo
+.env*
+.DS_Store
+
+!.env.example
+
+playwright-report/
+test-results/
+
+public/runners/
