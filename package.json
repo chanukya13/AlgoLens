@@ -1,0 +1,57 @@
+{
+  "name": "algolens",
+  "version": "0.3.0",
+  "private": true,
+  "scripts": {
+    "prepare:editor": "node scripts/prepare-editor.mjs && node scripts/prepare-runners.mjs",
+    "postinstall": "npm run prepare:editor",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run prepare:editor && next build",
+    "start": "node scripts/serve.mjs",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app components lib tests scripts",
+    "test:e2e": "playwright test",
+    "verify:examples": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/verify-language-examples.mjs && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/verify-foundation-examples.mjs && node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/verify-exercises.mjs",
+    "verify:practice": "node --experimental-strip-types scripts/verify-practice.mjs"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "@radix-ui/react-slot": "^1.2.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.468.0",
+    "monaco-editor": "0.52.2",
+    "next": "^15.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^2.6.0",
+    "@firebase/app": "^0.16.2",
+    "@firebase/auth": "^1.13.6",
+    "@live-codes/java-wasm": "0.1.0",
+    "@runno/sandbox": "0.10.3",
+    "@runno/wasi": "0.10.3"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
+    "postcss": "8.5.34",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "type": "module",
+  "overrides": {
+    "next": {
+      "postcss": "8.5.34"
+    }
+  }
+}

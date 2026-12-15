@@ -1,0 +1,89 @@
+/* Iris uses local variable fonts and supports light and dark mode. */
+@font-face{font-family:Geist;src:url('/fonts/geist.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('/fonts/jetbrains-mono.woff2') format('woff2');font-weight:100 800;font-display:swap}
+:root[data-design=iris]{
+ --body-face:Geist,Arial,sans-serif;--heading-face:var(--body-face);--code-face:'JetBrains Mono',monospace;
+ --background:230 26% 97%;--card:0 0% 100%;--sidebar:230 30% 99%;--foreground:227 31% 13%;--muted:230 30% 94%;--border:230 23% 88%;--muted-foreground:229 13% 40%;
+ --primary:247 69% 55%;--primary-foreground:0 0% 100%;--accent-soft:245 75% 95%;--mark:#fff;--green:157 85% 25%;--red:353 70% 45%;
+ --panel-radius:13px;--control-radius:8px;--row-space:10px;--page-space:clamp(24px,4vw,64px);--nav-width:226px;--bar-height:60px;--gap-size:10px;--surface-shadow:0 2px 4px #19193404;--editor-bg:#fcfcff;
+ color-scheme:light;
+}
+:root.dark[data-design=iris]{
+ --background:231 23% 7%;--card:228 19% 11%;--sidebar:230 21% 9%;--foreground:232 28% 95%;--muted:231 16% 16%;--border:229 14% 20%;--muted-foreground:225 13% 69%;
+ --primary:246 100% 79%;--primary-foreground:245 65% 13%;--accent-soft:244 32% 21%;--green:157 66% 62%;--red:352 94% 75%;--mark:#191438;
+ --editor-bg:#13151f;--surface-shadow:0 3px 8px #05051112;
+ color-scheme:dark;
+}
+body{font-family:var(--body-face);font-feature-settings:"ss01";-webkit-font-smoothing:antialiased}
+h1,h2,h3,.lens-name{font-family:var(--heading-face)}
+body :is(input,select,textarea,button){font-family:inherit}
+body .panel{border-radius:var(--panel-radius)}
+.app-shell{grid-template-columns:var(--nav-width) minmax(0,1fr)}
+.app-main{background:hsl(var(--background))}
+.sidebar{min-width:0;height:100dvh}
+.nav-logo,.brand,.topbar,.sidebar-account,.route-label,.shell-tools,.question-actions,.account-icon,.icon-action,.tool-options button{display:flex;align-items:center}
+.nav-logo{padding:23px 22px 24px;justify-content:space-between}
+.nav-logo .brand,.compact-brand.brand,.entry-header .brand{padding:0;gap:10px}
+.lens-sign{color:hsl(var(--primary));flex:none}
+.lens-name{font-weight:740;font-size:1.32rem;line-height:1;letter-spacing:-.053em;color:hsl(var(--foreground))}
+.lens-name span{color:hsl(var(--primary))}
+.sidebar-body{padding:8px 13px 20px;min-height:0;flex:1;overflow-y:auto}
+.nav-item{gap:13px;min-height:42px;padding:10px 13px;border-radius:var(--control-radius);font-size:.9375rem;margin-bottom:4px;letter-spacing:-.015em;font-weight:510;flex-shrink:0}
+.sidebar .nav-item::before{display:none}
+.nav-item:hover{background:hsl(var(--muted))}
+.sidebar .nav-active{background:hsl(var(--accent-soft));color:hsl(var(--primary));border-color:transparent;box-shadow:none;font-weight:620}
+.nav-label{font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:22px 4px 10px;padding:22px 9px 0;border-top:1px solid hsl(var(--border))}
+.sidebar-account{margin:0 14px;padding:13px 0 15px;border-top:1px solid hsl(var(--border))}
+.sidebar-account .account-nav{margin:0;width:100%;padding:8px 10px;border:none;color:hsl(var(--foreground));gap:10px}
+.account-icon{background:hsl(var(--accent-soft));color:hsl(var(--primary));border-radius:50%;justify-content:center;width:31px;height:31px}
+.app-main>.topbar{height:var(--bar-height);min-height:var(--bar-height);gap:10px;padding:0 clamp(16px,2.2vw,34px);justify-content:flex-start;background:hsl(var(--sidebar));z-index:24}
+.route-label{gap:12px;flex:1;min-width:0;font-size:.92rem}
+.route-label strong{padding-left:16px;border-left:1px solid hsl(var(--border));font-weight:580}
+.route-label .compact-brand{display:none}
+.sidebar-closed .compact-brand{display:flex}
+.compact-brand .lens-sign{width:26px;height:26px}
+.compact-brand .lens-name{font-size:1.08rem}
+.nav-logo .mobile-dismiss,.topbar .nav-mobile-open{display:none}
+.shell-tools{gap:4px}
+.shell-tools{margin-left:auto}
+.shell-tools .account-icon{margin-left:9px;color:hsl(var(--foreground));border:1px solid hsl(var(--border));background:hsl(var(--muted));border-radius:50%;height:33px;width:33px}
+.icon-action{border-radius:var(--control-radius);justify-content:center;width:34px;height:34px;flex:none;color:hsl(var(--muted-foreground));transition:color .14s,background-color .14s}
+.icon-action:hover,.icon-action:focus-visible,.icon-action[aria-expanded=true]:not(.sidebar-toggle){color:hsl(var(--primary));background:hsl(var(--accent-soft))}
+.icon-action:disabled{opacity:.38}
+.tool-pop{position:relative}
+.tool-options{position:absolute;right:0;top:calc(100% + 10px);z-index:42;background:hsl(var(--card));border-radius:var(--panel-radius);border:1px solid hsl(var(--border));width:296px;max-width:calc(100vw - 22px);box-shadow:0 12px 46px #04041933,0 1px 7px #06061815;padding:6px;overflow:auto;max-height:calc(100dvh - 94px)}
+.tool-options>strong{display:block;font-size:.875rem;font-weight:600;margin:8px 11px}
+.tool-options button{width:100%;border-radius:var(--control-radius);padding:10px 9px;text-align:left;gap:12px;font-size:.875rem;font-weight:520}
+.tool-options button:hover{background:hsl(var(--muted))}
+.tool-options button[aria-pressed=true]{color:hsl(var(--primary));background:hsl(var(--accent-soft))}
+.tool-options button>svg:last-child{margin-left:auto;flex:none}
+.action-tip{position:fixed;padding:6px 10px;max-width:208px;text-align:center;background:hsl(var(--foreground));color:hsl(var(--background));border-radius:6px;box-shadow:0 3px 9px #0002;line-height:1.4;font-size:.8125rem;pointer-events:none;z-index:1000;font-weight:560}
+@media(min-width:701px){
+ .app-shell.sidebar-closed{grid-template-columns:minmax(0,1fr)}
+ .sidebar-closed .sidebar{display:none}
+}
+@media(max-width:1080px) and (min-width:701px){
+ .app-shell{--nav-width:198px}
+ .sidebar-body{padding-inline:9px}
+ .nav-logo{padding-inline:17px}
+}
+@media(max-width:700px){
+ .app-shell{display:block;--bar-height:54px}
+ .app-main>.topbar{padding-inline:10px;gap:6px}
+ .nav-logo{padding:18px 16px}
+ .nav-logo .mobile-dismiss,.topbar .nav-mobile-open,.route-label .compact-brand{display:flex}
+ .route-label strong,.topbar .sidebar-toggle{display:none}
+ .sidebar:not(.sidebar-open){visibility:hidden}
+ .sidebar{z-index:60;width:min(282px,84vw)}
+ .mobile-overlay{z-index:59}
+ .tool-options{position:fixed;top:57px;right:10px}
+ .shell-tools .account-icon{margin-left:3px}
+ .entry-header .lens-name{font-size:1.22rem}
+}
+@media(max-width:380px){.compact-brand .lens-sign{display:none}.shell-tools{gap:0}}
+@media(max-height:690px){
+ .nav-logo{padding-block:14px}
+ .sidebar-account{padding-block:8px}
+ .nav-item{min-height:37px;font-size:.875rem;padding-block:7px;margin-bottom:2px}
+ .nav-label{margin-top:12px;padding-top:12px}
+}

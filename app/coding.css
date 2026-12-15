@@ -1,0 +1,111 @@
+/* Learning entry points and the coding practice sheet */
+.coding-entries,.lesson-actions,.coding-entries>a,.coding-entries>a>span,.practice-intro,.practice-filters,.sheet-search,.sheet-header,.sheet-count,.sheet-name{display:flex;align-items:center}
+.coding-entries{gap:15px;align-items:stretch;margin-top:20px}
+.coding-entries>a{flex:1;gap:15px;padding:19px 20px;transition:border-color .2s}
+.coding-entries>a:hover,.sheet-topic:has(.sheet-header:hover){border-color:hsl(var(--primary)/.42)}
+.coding-entries>a>span{width:40px;height:40px;justify-content:center;background:hsl(var(--primary)/.09);color:hsl(var(--primary));border-radius:10px;flex:none}
+.coding-entries p{color:hsl(var(--muted-foreground));font-size:14px;line-height:1.5;margin-top:3px}
+.coding-entries>a>svg{margin-left:auto;color:hsl(var(--primary));flex:none}
+.lesson-actions{flex:1;gap:3px}
+.lesson-actions+.lesson-actions{border-top:1px solid hsl(var(--border)/.77)}
+.lesson-actions .problem-row{min-width:0;align-self:stretch}
+.lesson-actions .problem-row strong{overflow-wrap:anywhere}
+.lesson-practice{flex:none;display:inline-flex;margin-right:4px;font-weight:650;font-size:13px;align-items:center;padding:9px 7px;border-radius:6px;color:hsl(var(--primary))}
+.lesson-practice:hover{background:hsl(var(--primary)/.08)}
+/* Practice library */
+.practice-index{max-width:1270px;padding:clamp(28px,3vw,49px) var(--page-space) 60px;container:sheet / inline-size}
+.practice-intro{justify-content:space-between;gap:16px;margin-bottom:24px}
+.practice-intro h1{font-size:clamp(1.75rem,2.55vw,2.2rem);font-weight:675;letter-spacing:-.046em;line-height:1.18}
+.solved-total{display:flex;align-items:center;gap:8px;font-size:.875rem;font-variant-numeric:tabular-nums}
+.solved-total strong{font-weight:540;white-space:nowrap}
+.solved-total svg,.sheet-name .checked,.sheet-count svg{color:hsl(var(--green))}
+.solved-total progress{display:block;appearance:none;width:clamp(85px,9vw,152px);height:6px;border:0;background:hsl(var(--border));overflow:hidden;border-radius:12px;margin-left:6px}
+.solved-total progress::-webkit-progress-bar{background:hsl(var(--border))}
+.solved-total progress::-webkit-progress-value{background:hsl(var(--green));border-radius:12px}
+.solved-total progress::-moz-progress-bar{background:hsl(var(--green))}
+.practice-filters{gap:9px;margin-bottom:22px}
+.sheet-search,.practice-filters .coding-select,.practice-filters .icon-action{height:42px;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--control-radius);color:hsl(var(--muted-foreground));box-shadow:var(--surface-shadow)}
+.practice-filters .icon-action{width:42px;flex:none}
+.practice-filters .icon-action:hover{color:hsl(var(--primary));border-color:hsl(var(--primary)/.48)}
+.sheet-search{padding-inline:14px;gap:10px;min-width:0;flex:1}
+.sheet-search input{flex:1;min-width:0;width:100%;outline:none;background:transparent;color:hsl(var(--foreground));font-size:.9375rem}
+.sheet-search input::placeholder{color:hsl(var(--muted-foreground)/.92)}
+.sheet-search:focus-within,.coding-select:focus-within{border-color:hsl(var(--primary));box-shadow:0 0 0 2px hsl(var(--primary)/.13)}
+.coding-select{position:relative;display:inline-flex;align-items:center;color:hsl(var(--foreground));border-radius:var(--control-radius)}
+.coding-select select{appearance:none;cursor:pointer;font-size:.875rem;font-weight:525;outline:0;color:hsl(var(--foreground));background:transparent;border:0;padding:0 35px 0 13px;height:100%;border-radius:inherit}
+.coding-select svg{position:absolute;right:12px;pointer-events:none;color:hsl(var(--muted-foreground))}
+.coding-select option{background:hsl(var(--card));color:hsl(var(--foreground))}
+.sheet-topic{border-radius:var(--panel-radius);border:1px solid hsl(var(--border));margin-bottom:12px;background:hsl(var(--card));overflow:hidden;box-shadow:var(--surface-shadow)}
+.sheet-topic[data-open=true]{border-color:hsl(var(--primary)/.23)}
+.sheet-header{width:100%;gap:13px;padding:calc(6px + var(--row-space)) 21px;min-height:56px;text-align:left}
+.sheet-header strong{font-size:1.025rem;font-weight:630;letter-spacing:-.023em}
+.sheet-header:hover{background:hsl(var(--primary)/.035)}
+.sheet-header>svg{color:hsl(var(--muted-foreground));transition:transform .15s}
+.sheet-header[aria-expanded=true]>svg{transform:rotate(180deg)}
+.topic-symbol{width:31px;height:31px;border-radius:var(--control-radius);background:hsl(var(--muted));display:grid;place-items:center;color:hsl(var(--muted-foreground))}
+.sheet-topic[data-open=true] .topic-symbol,.sheet-header:hover .topic-symbol{background:hsl(var(--accent-soft));color:hsl(var(--primary))}
+.sheet-count{margin-left:auto;gap:15px;font-size:.8125rem;font-weight:520;white-space:nowrap;font-variant-numeric:tabular-nums;color:hsl(var(--muted-foreground))}
+.topic-bars{display:flex;gap:3px;align-items:center;width:clamp(80px,11vw,150px)}
+.topic-bars i{flex:1;height:4px;border-radius:3px;background:hsl(var(--border))}
+.topic-bars [data-done=true]{background:hsl(var(--green))}
+.sheet-topic table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:.9375rem}
+.sheet-topic th,.sheet-topic td{border-top:1px solid hsl(var(--border)/.72);text-align:center}
+.sheet-topic th{background:hsl(var(--background)/.5);color:hsl(var(--muted-foreground));font-weight:520;font-size:.8125rem;padding:9px 0;letter-spacing:.008em}
+.sheet-topic th:first-child{text-align:left;padding-left:64px}
+.sheet-topic th:not(:first-child){width:clamp(88px,10cqw,110px)}
+.sheet-topic :is(th,td):last-child{padding-right:16px}
+.sheet-topic td{padding-block:var(--row-space)}
+.sheet-topic tr:hover td{background:hsl(var(--primary)/.035)}
+.sheet-name{gap:20px;padding-inline:29px 6px;min-width:0}
+.sheet-name>svg{color:hsl(var(--muted-foreground)/.53);width:16px;flex:none}
+.sheet-name>div,.question-heading{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-width:0}
+.sheet-name a{text-align:left;font-size:.96rem;line-height:1.5;overflow-wrap:anywhere;font-weight:535;letter-spacing:-.016em}
+.sheet-name a:hover{color:hsl(var(--primary))}
+.study-level{display:inline-flex;align-items:center;line-height:1.4;font-size:.75rem;font-weight:580;padding:2px 7px;border-radius:6px;background:hsl(var(--green)/.09);color:hsl(var(--green))}
+.study-level[data-level=Intermediate]{background:hsl(var(--amber)/.09);color:hsl(var(--amber))}
+.sheet-topic .icon-action{margin:auto;height:32px;width:35px}
+.sheet-topic .leet-icon:hover{color:hsl(var(--amber));background:hsl(var(--amber)/.1)}
+.sheet-topic .open-ide{color:hsl(var(--primary));background:hsl(var(--primary)/.095)}
+.sheet-topic .open-ide:hover{background:hsl(var(--primary));color:hsl(var(--primary-foreground))}
+.sheet-empty{text-align:center;padding:38px 20px}
+.sheet-empty button{color:hsl(var(--primary));margin-top:13px;font-weight:600}
+@container sheet (max-width:740px){
+ .solved-total progress,.topic-bars{display:none}
+ .sheet-topic th:not(:first-child){width:78px}
+ .sheet-header{padding-inline:14px;gap:10px}
+ .sheet-name{padding-left:14px;gap:10px}
+ .sheet-topic th:first-child{padding-left:40px}
+}
+@container sheet (max-width:535px){
+ .practice-intro{margin-bottom:17px}
+ .practice-intro h1{font-size:1.55rem}
+ .solved-total{font-size:.8125rem;gap:5px}
+ .sheet-search{min-width:100%}
+ .sheet-search input{font-size:1rem}
+ .practice-filters{flex-wrap:wrap;margin-bottom:14px;gap:7px}
+ .practice-filters .coding-select{flex:1}
+ .coding-select select{width:100%}
+ .sheet-header{padding:11px 12px;gap:9px}
+ .sheet-header strong{font-size:.9375rem}
+ .sheet-count{font-size:.75rem}
+ .sheet-topic th{font-size:.75rem;letter-spacing:-.04em}
+ .sheet-topic th:not(:first-child){width:48px}
+ .sheet-topic th:nth-child(3){width:60px}
+ .sheet-topic th:last-child{width:58px}
+ .sheet-topic :is(th,td):last-child{padding-right:6px}
+ .sheet-topic th:first-child,.sheet-name{padding-left:12px}
+ .sheet-name>div{align-items:flex-start;flex-direction:column;gap:4px}
+ .sheet-name a{font-size:.875rem;line-height:1.35}
+ .sheet-name>svg{display:none}
+ .sheet-name .checked{display:block}
+ .sheet-name:has(.checked){gap:5px;padding-left:6px}
+ .sheet-name .study-level{padding:0;background:transparent;border:0}
+ .sheet-topic td{padding-block:10px}
+}
+@media(max-width:700px){
+ .practice-index{padding:24px 12px}
+ .coding-entries{flex-direction:column}
+ .coding-entries>a{padding:15px 13px;gap:10px}
+ .coding-entries p{font-size:.875rem}
+ .coding-entries>a>span{width:34px;height:34px}
+}
