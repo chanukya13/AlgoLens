@@ -41,6 +41,7 @@ export type ExerciseSpec={
 };
 type Variables=Record<string,Value>;
 export type Frame={
+ work?:TraceStep["work"];
  at?:Record<string,number>;mark?:number[];kind?:Highlight["kind"];range?:Range;structure?:TraceStep["structure"];
  question?:[string,number];tree?:number[];bits?:TraceStep["bits"];result?:Result;extra?:Highlight[];
 };
@@ -111,7 +112,7 @@ export function traceRunner(spec:TraceSpec,implementation:Run){
   const emit:Emit=(lineId,action,reasoning,variables,f={})=>{
    const positions=Object.entries(f.at??{});
    const indices=f.mark??positions.map(([,index])=>index).filter(i=>i>=0&&i<a.length);
-   trace.add({lineId,array:a,action,reasoning,variables,
+   trace.add({lineId,array:a,action,reasoning,variables,work:f.work,
     pointers:positions.map(([name,index],i)=>({name,index,tone:(["teal","amber","blue","purple"] as const)[i%4]})),
     highlights:[...(indices.length?[{indices,kind:f.kind??"active" as const}]:[]),...f.extra??[]],
     ranges:f.range?[f.range]:[],structure:f.structure,gridColumns:matrixProblems.has(spec.id)?p:undefined,

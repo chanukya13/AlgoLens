@@ -1,3 +1,4 @@
+import {calculate,check,showBuffer} from "../working.ts";
 import { method, fn, stmt, ret, branch, close, assign, length, stringLength, times, sequence, buffer, totals } from "./kit.ts";
 
 export const maxAll=method("Brute force","Check each candidate","Test whether any other value is larger than the current candidate.",
@@ -23,13 +24,25 @@ export const allMatches=method("Brute force","Collect matches","Save every match
  [fn("firstMatch","int","int[] a, int target"),length,buffer("init","matches","n"),assign("size","size","0"),times("loop","i","0","n"),branch("test","a[i] == target"),
  stmt("add","matches[size] = i"),stmt("inc","size += 1"),close("ifEnd"),close("loopEnd"),ret("size == 0 ? -1 : matches[0]","done","matches[0] if size else -1"),close()],
  (a,target,step,done)=>{
-  const matches:number[]=[];const view=()=>totals("Matching indices",matches);
-  step("init","Reserve space for matches","The number of matches is unknown.",{target,size:0},view());
+  const matches:number[]=[],show=showBuffer(a,"matches",matches);
+  const view=(...args:Parameters<typeof show>)=>({...totals("Matching indices",matches),work:show(...args)});
+  step("init","Reserve space for matches","There can be at most one match per input position.",{target},
+    view(calculate("matches = "+a.length+" slots"),{allocate:true}));
+  step("size","No matches yet","The count gives the next free slot.",{size:0},view(calculate("size = 0")));
   a.forEach((x,i)=>{
-   step("test","Check index "+i,"Only equal elements supply an index.",{target,i,size:matches.length},{...view(),at:{i},question:["Does this index match? Enter 1 or 0.",Number(x===target)]});
-   if(x===target){matches.push(i);step("inc","Keep index "+i,"Matches are saved in ascending index order.",{i,size:matches.length},{...view(),at:{i},kind:"found"});}
+   const size=matches.length;
+   step("test","Check index "+i,"Only equal elements supply an index.",{target,i,size},
+    {...view(check("if",x+" == "+target,x===target,"Save index","Skip value"),{read:[i]}),at:{i},question:["Does this index match? Enter 1 or 0.",Number(x===target)]});
+   if(x===target){
+    matches.push(i);
+    step("add","Keep index "+i,"Store the position of the match.",{i,size},
+     {...view(calculate("i = "+i,"matches["+size+"] = "+i),{read:[i],writeBuffer:size}),at:{i},kind:"found"});
+    step("inc","Count this match","Advance the next free slot.",{i,size:matches.length},
+     view(calculate(size+" + 1","size = "+matches.length)));
+   }
   });
-  done(matches[0]??-1,"The earliest index is the first saved entry. An empty collection gives −1.",{size:matches.length},view());
+  done(matches[0]??-1,"The first saved index gives the earliest match. Return −1 if none matched.",{size:matches.length},
+   view(calculate(matches.length?"return matches[0]":"return −1",String(matches[0]??-1)),{readBuffer:matches.length?[0]:[]}));
  });
 export const filterVowels=method("Baseline","Collect the vowels","Copy each vowel into a separate buffer and read its length.",
  "O(n)","Each of n characters is compared with a set of ten letters. Ten is constant.","O(n)","A string containing only vowels fills the entire extra buffer.",

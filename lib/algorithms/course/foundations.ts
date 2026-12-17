@@ -1,3 +1,4 @@
+import { calculate, check } from "../working.ts";
 import {lesson,solution,method,fn,stmt,assign,branch,ret,times,close,loop,sample,sequence,fault,length,mutable,swap,buffer,divide,either,fixed,vector,type Frame} from "./kit.ts";
 import {merge,makeMerge,simpleSort} from "../approaches/sorting.ts";
 
@@ -16,16 +17,25 @@ function digits(palindrome:boolean){
  ([original],_,bug,step,done)=>{
   let n=original,value=0;
   const view=()=>({structure:sequence("Digits still to read",String(n).split(""))});
-  step("init","Start with zero","No digits have been processed yet.",{n,value},view());
-  while(n>(bug?9:0)){
+  if (palindrome) step("save","Keep the original number","We will need it to check the reversed number.",{original,n},
+    {work:calculate(`original = ${n}`,undefined,"Start the reverse")});
+  step("init","Start with zero","No digits have been processed yet.",{n,value},{...view(),work:calculate("value = 0",undefined,"Check the while condition")});
+  const stop=bug?9:0;
+  for(;;){
+   const more=n>stop;
+   step("check","Are there more digits?",more?"Read the rightmost digit next.":"The condition is false. Leave the loop.",{n,value},
+    {...view(),work:check("while",`${n} > ${stop}`,more,"Read a digit",palindrome?"Compare numbers":"Return the sum")});
+   if(!more)break;
    const digit=n%10;
-   step("read","Read the last digit",n+" divided by 10 leaves remainder "+digit+".",{n,digit,value},{...view(),question:["Which digit is on the right?",digit]});
+   step("read","Read the last digit",n+" divided by 10 leaves remainder "+digit+".",{n,digit,value},{...view(),work:calculate(`${n} % 10`,`digit = ${digit}`,palindrome?"Append this digit":"Add this digit"),question:["Which digit is on the right?",digit]});
+   const previous=value, before=n;
    value=palindrome?value*10+digit:value+digit;
-   step("add",palindrome?"Append "+digit:"Add "+digit,palindrome?"Multiplying by ten makes room for one more digit.":"Each digit contributes once, even if its value is zero.",{n,digit,value},{...view(),question:["What is the new value?",value]});
+   step("add",palindrome?"Append "+digit:"Add "+digit,palindrome?"Multiplying by ten makes room for one more digit.":"Each digit contributes once, even if its value is zero.",{n,digit,value},{...view(),work:calculate(palindrome?`${previous} × 10 + ${digit}`:`${previous} + ${digit}`,`value = ${value}`,"Drop the last digit"),question:["What is the new value?",value]});
    n=Math.floor(n/10);
-   step("remove","Drop the processed digit","Integer division by ten keeps the part to its left.",{n,value},n?view():{});
+   step("remove","Drop the processed digit","Integer division by ten keeps the part to its left.",{n,value},{...(n?view():{}),work:calculate(`⌊${before} ÷ 10⌋`,`n = ${n}`,"Back to while",true)});
   }
-  done(palindrome?String(value===original):value,palindrome?"Compare "+value+" with "+original+".":"Every decimal digit has contributed once.",{original,value});
+  done(palindrome?String(value===original):value,palindrome?"Compare "+value+" with "+original+".":"Every decimal digit has contributed once.",{original,value},
+    {work:palindrome?calculate(`${value} == ${original}`,`return ${value===original}`):calculate(`return ${value}`,"Sum of digits")});
  }),
  method("Alternative","Read as text",palindrome?"Compare the characters at opposite ends.":"Read each character and convert it to its digit value.",
  "O(d)","Making the string and scanning its d characters both take linear time.","O(d)","The text representation stores all d digits.",

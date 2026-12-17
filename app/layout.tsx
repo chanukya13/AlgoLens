@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./problems.css";
 import "./studio.css";
+import "./working.css";
 import "./entry.css";
 import "./coding.css";
 import "./appearance.css";

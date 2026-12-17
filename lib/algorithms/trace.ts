@@ -1,6 +1,7 @@
 import type { AlgorithmId, Trace, TraceStep, CodeLine } from "./types.ts";
 export const MAX_ARRAY_LENGTH = 24;
-export const MAX_TRACE_STEPS = 2048;
+// Up to 999 divisor trials, each with a guard, a remainder and an increment.
+export const MAX_TRACE_STEPS = 3072;
 export const MIN_INT = -2147483648;
 export const MAX_INT = 2147483647;
 export function assertArray(array: readonly number[]) {

@@ -10,6 +10,7 @@ export type Result = { readonly kind: "found" | "not-found" | "sorted" | "maximu
 export interface TraceStep {
   readonly index: number;
   readonly lineId: string;
+  readonly work?: import("./working.ts").Working;
   readonly array: readonly number[];
   readonly pointers: readonly Pointer[];
   readonly variables: Readonly<Record<string, Value>>;

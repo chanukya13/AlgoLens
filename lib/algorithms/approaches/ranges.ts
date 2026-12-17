@@ -1,3 +1,4 @@
+import {calculate,operand,rowOf,withRows,type Working} from "../working.ts";
 import {method,fn,stmt,branch,assign,times,ret,close,buffer,length,sequence,totals,boolReturn,plus} from "./kit.ts";
 import type {Range} from "../types.ts";
 const range=(start:number,end:number):Range=>({kind:"window",start,end});
@@ -38,14 +39,27 @@ export const prefixes=method("Brute force","Recompute every prefix","Start a fre
  [fn("prefixes","long[]"),length,buffer("init","out","n + 1",true),times("outer","i","1","n + 1"),assign("reset","sum","0","long"),
  times("inner","j","0","i"),stmt("add","sum += a[j]"),close("innerEnd"),stmt("save","out[i] = sum"),close("outerEnd"),ret("out"),close()],
  (a,_,step,done)=>{
-  const out=[0],view=()=>totals("Completed prefixes",out);
-  step("init","Save the empty prefix","No entries contribute to the first total.",{length:0},view());
+  const out=[0],size=a.length+1;
+  const view=(w:Working,read?:number,write?:number,allocate=false)=>({
+   ...totals("Completed prefixes",out),
+   work:withRows(w,rowOf("a",a,{read:read===undefined?[]:[read]}),rowOf("out",out,{size,write,allocate}))
+  });
+  step("init","Save the empty prefix","No entries contribute to the first total.",{length:0},
+   view(calculate(a.length+" + 1 = "+size+" slots"),undefined,undefined,true));
   for(let i=1;i<=a.length;i++){
-   let sum=0;step("reset","Restart the sum","We count the first "+i+" entries from scratch.",{i,sum},view());
-   for(let j=0;j<i;j++){sum+=a[j];step("add","Include "+a[j],"The prefix now covers indices 0 through "+j+".",{i,j,sum},{...view(),at:{j},question:["What is the new total?",sum]});}
-   out.push(sum);step("save","Store "+sum,"This is the prefix of length "+i+".",{i,sum},view());
+   let sum=0;
+   step("reset","Restart the sum","We count the first "+i+" entries from scratch.",{i,sum},view(calculate("sum = 0")));
+   for(let j=0;j<i;j++){
+    const before=sum;
+    sum+=a[j];
+    step("add","Include "+a[j],"The prefix now covers indices 0 through "+j+".",{i,j,sum},
+     {...view(calculate(before+" + "+operand(a[j]),"sum = "+sum),j),at:{j},question:["What is the new total?",sum]});
+   }
+   out.push(sum);
+   step("save","Store "+sum,"This is the prefix of length "+i+".",{i,sum},
+     view(calculate("out["+i+"] = sum",String(sum)),undefined,i));
   }
-  done(out,"Every prefix has its own total.",{length:out.length},view());
+  done(out,"Every prefix has its own total.",{length:out.length},view(calculate("return out")));
  });
 
 const prefixRows=[buffer("prefix","pre","n + 1",true),times("build","i","0","n"),stmt("acc","pre[i + 1] = pre[i] + a[i]"),close("buildEnd")];

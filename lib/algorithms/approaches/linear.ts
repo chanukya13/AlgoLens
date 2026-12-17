@@ -1,3 +1,4 @@
+import {calculate,check,showBuffer} from "../working.ts";
 import { method, fn, stmt, ret, branch, close, assign, length, stringLength, times, loop, boolReturn, sequence, buffer, totals, mutable, swap } from "./kit.ts";
 
 export const stackArray=method("Optimal space","Use the input as a stack","Treat the input as an already loaded stack. A top index lets us pop from the end without copying the input first.",
@@ -74,14 +75,19 @@ export const rotation=method("Optimal","Circular indexing","Read from index k mo
  "O(n)","There are n output slots. One remainder computation determines each source position.","O(1)","A source index and a counter suffice beyond the returned array.",
  [fn("rotate","int[]","int[] a, int k"),length,buffer("init","out","n"),times("loop","i","0","n"),assign("pos","pos","(i + k) % n"),stmt("copy","out[i] = a[pos]"),close("loopEnd"),ret("out"),close()],
  (a,k,step,done)=>{
-  const out:number[]=[];const view=()=>totals("Rotated queue",out);
-  step("init","Create the result","An empty queue skips the loop and needs no modulo operation.",{n:a.length,k},view());
+  const out:number[]=[],show=showBuffer(a,"out",out);
+  const view=(...args:Parameters<typeof show>)=>({...totals("Rotated queue",out),work:show(...args)});
+  step("init","Create the result","An empty queue skips the loop and needs no modulo operation.",{n:a.length,k},
+    view(calculate("out = "+a.length+" slots"),{allocate:true}));
   for(let i=0;i<a.length;i++){
    const pos=(i+k)%a.length;
-   step("pos","Wrap to index "+pos,"Taking the remainder maps the rotation into the original indices.",{i,k,pos},{...view(),at:{pos},question:["Which source index supplies the next item?",pos]});
-   out.push(a[pos]);step("copy","Append "+a[pos],"The queue order is preserved after the wrap.",{i,pos},{...view(),at:{pos}});
+   step("pos","Wrap to index "+pos,"The remainder gives the source index after rotation.",{i,k,pos},
+    {...view(calculate("("+i+" + "+k+") % "+a.length,"pos = "+pos),{read:[pos]}),at:{pos},question:["Which source index supplies the next item?",pos]});
+   out.push(a[pos]);
+   step("copy","Append "+a[pos],"The queue order is preserved after the wrap.",{i,pos},
+    {...view(calculate("a["+pos+"]","out["+i+"] = "+a[pos]),{read:[pos],writeBuffer:i}),at:{pos}});
   }
-  done(out,"The rotated order has one copy of every request.",{k},view());
+  done(out,"The rotated order has one copy of every request.",{k},view(calculate("return out")));
  });
 export const josephus=method("Optimal","Josephus recurrence","Work up from one survivor. For every larger circle, shift the winning index by k to undo the previous removal.",
  "O(n)","One constant-time arithmetic update is made for each size from 2 through n.","O(1)","Only the current size and winning index are stored. No queue copy is needed.",
@@ -110,12 +116,29 @@ export const copyZero=method("Better","Temporary array","Write nonzero entries i
  "O(n)","One pass fills the buffer and one copies back, so 2n visits give linear work.","O(n)","There is one temporary slot per original value. The next approach removes this allocation.",
  [mutable("copyZeroes"),length,buffer("init","temp","n"),assign("write","write","0"),times("loop","i","0","n"),branch("test","a[i] != 0"),stmt("put","temp[write] = a[i]"),stmt("inc","write += 1"),close("ifEnd"),close("loopEnd"),times("second","i","0","n"),stmt("copy","a[i] = temp[i]"),close("secondEnd"),ret("a"),close()],
  (a,_,step,done)=>{
-  const temp=a.map(()=>0);let write=0;const view=()=>totals("Temporary array",temp);
-  step("init","Allocate zeroes","Unused positions already have the desired value.",{write},view());
+  const temp=a.map(()=>0);
+  let write=0;
+  const show=showBuffer(a,"temp",temp);
+  const view=(...args:Parameters<typeof show>)=>({...totals("Temporary array",temp),work:show(...args)});
+  step("init","Allocate zeroes","Unused positions already have the desired value.",{n:a.length},
+   view(calculate("temp = "+a.length+" slots"),{allocate:true}));
+  step("write","Start at slot 0","The write index points to the next free slot.",{write},view(calculate("write = 0")));
   a.forEach((x,i)=>{
-   step("test","Inspect "+x,"Copy only nonzero values.",{i,write},{...view(),at:{i},question:["What will the write position become?",write+Number(x!==0)]});
-   if(x!==0){temp[write++]=x;step("inc","Advance the write position","The buffer preserves the original order.",{i,write},view());}
+   step("test","Inspect "+x,"Copy only nonzero values.",{i,write},
+    {...view(check("if",x+" != 0",x!==0,"Copy to temp","Skip zero"),{read:[i]}),at:{i},question:["What will the write position become?",write+Number(x!==0)]});
+   if(x!==0){
+    temp[write]=x;
+    step("put","Copy to temp["+write+"]","Read a["+i+"] and fill the next available slot.",{i,write},
+      view(calculate("a["+i+"] = "+x,"temp["+write+"] = "+x),{read:[i],writeBuffer:write}));
+    write++;
+    step("inc","Advance the write position","The buffer preserves the original order.",{i,write},
+      view(calculate((write-1)+" + 1","write = "+write)));
+   }
   });
-  temp.forEach((x,i)=>{a[i]=x;step("copy","Write "+x+" to index "+i,"Transfer the completed buffer to the original array.",{i},{...view(),at:{i}});});
-  done(a,"The nonzero prefix is followed by zeroes.",{write},view());
+  temp.forEach((x,i)=>{
+    a[i]=x;
+    step("copy","Write "+x+" to index "+i,"Transfer the completed buffer to the original array.",{i},
+     {...view(calculate("temp["+i+"]","a["+i+"] = "+x),{write:i,readBuffer:[i]}),at:{i}});
+  });
+  done(a,"The nonzero prefix is followed by zeroes.",{write},view(calculate("return a")));
  });

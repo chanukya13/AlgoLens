@@ -1,3 +1,4 @@
+import { calculate, operand, rowOf, withRows } from "../working.ts";
 import {lesson,solution,method,fn,stmt,assign,branch,ret,times,close,loop,sample,sequence,fault,length,buffer,either,fixed,vector,extreme,binary,interval} from "./kit.ts";
 
 function prefix(splits:boolean){
@@ -51,19 +52,47 @@ const ranges=lesson({
  "O(n)","Build n prefixes, then use a single subtraction for each of at most n ranges.","O(n)","The table stores n + 1 totals in addition to the output.",
  [fn("ranges","long[]","int[] a, int k"),length,buffer("init","pre","n + 1",true),times("scan","i","0","n"),stmt("add","pre[i + 1] = pre[i] + a[i]"),close("endScan"),buffer("out","out","n - k + 1",true),times("query","i","0","n - k + 1"),stmt("answer","out[i] = pre[i + k] - pre[i]"),close("endQuery"),ret("out"),close()],
  (a,k,bug,step,done)=>{
-  const pre=[0],out:number[]=[];const view=()=>({structure:sequence("Prefix sums",pre)});
-  step("init","Include the empty prefix","Index zero represents the sum before the first value.",{k},view());
-  a.forEach((x,i)=>{pre.push(pre[i]+x);step("add","Store prefix "+(i+1),"The previous prefix already contains everything before this entry.",{i,k,sum:pre[i+1]},{...view(),at:{i},question:["What total goes in the next prefix slot?",pre[i+1]]});});
-  for(let i=0;i+k<=a.length;i++){
+  const pre=[0],out:number[]=[],size=a.length-k+1;
+  const view=()=>({structure:sequence("Prefix sums",pre)});
+  const table=(read:number[]=[],write?:number,allocate=false)=>rowOf("pre",pre,{size:a.length+1,read,write,allocate});
+  const result=(write?:number,allocate=false)=>rowOf("out",out,{size,write,allocate});
+  step("init","Include the empty prefix","The first slot stores zero. Every input adds one more total.",{k},
+    {...view(),work:withRows(calculate(`${a.length} + 1 = ${a.length+1} slots`),rowOf("a",a),table([],undefined,true))});
+  a.forEach((x,i)=>{
+   pre.push(pre[i]+x);
+   const work=withRows(calculate(`${pre[i]} + ${operand(x)}`,`pre[${i+1}] = ${pre[i+1]}`),rowOf("a",a,{read:[i]}),table([i],i+1));
+   step("add","Store prefix "+(i+1),"Add the highlighted input to the previous prefix.",{i,k,sum:pre[i+1]},
+    {...view(),work,at:{i},question:["What total goes in the next prefix slot?",pre[i+1]]});
+  });
+  step("out","Create the result array",`Each block of ${k} values needs one answer. The first block starts at 0 and the last starts at ${size-1}.`,{k,size},
+    {...view(),work:withRows(calculate(`${a.length} − ${k} + 1 = ${size} slots`),table(),result(undefined,true))});
+  for(let i=0;i<size;i++){
    const sum=pre[i+k]+(bug?1:-1)*pre[i];out.push(sum);
-   step("answer","Query ["+i+", "+(i+k)+")","Use the totals at indices "+(i+k)+" and "+i+" to isolate this block.",{i,k,sum},{...view(),range:interval(i,i+k-1),question:["What is this block's sum?",sum]});
-  }done(out,"Each query reused the same table.",{k},{structure:sequence("Range totals",out)});
+   const work=withRows(calculate(`${pre[i+k]} ${bug?"+":"−"} ${operand(pre[i])}`,`out[${i}] = ${sum}`),table([i,i+k]),result(i));
+   step("answer",`Write out[${i}]`,`Use pre[${i+k}] and pre[${i}] to get the sum from input index ${i} through ${i+k-1}.`,
+     {i,k,sum},{...view(),work,range:interval(i,i+k-1),question:["What is this block's sum?",sum]});
+  }
+  done(out,"Each query reused the same table.",{k},{structure:sequence("Range totals",out),work:withRows(calculate("return out"),table(),result())});
  }),
  method("Brute force","Add every range","Restart the total at each start position.","O((n − k + 1) × k)","The n − k + 1 possible starts each require k additions.","O(1)","Only counters are needed beyond the required output.",
  [fn("rangesSlow","long[]","int[] a, int k"),length,buffer("out","out","n - k + 1",true),times("outer","i","0","n - k + 1"),times("inner","j","i","i + k"),stmt("add","out[i] += a[j]"),close("endInner"),close("endOuter"),ret("out"),close()],
- (a,k,step,done)=>{const out:number[]=[];step("out","Reserve the result","Each complete range has one slot.",{k});for(let i=0;i+k<=a.length;i++){
-  out.push(0);for(let j=i;j<i+k;j++){out[i]+=a[j];step("add","Include "+a[j],"Overlapping positions are counted again for each new range.",{i,j,k,sum:out[i]},{structure:sequence("Totals",out),range:interval(i,i+k-1),at:{j}});}
- }done(out,"Each total includes exactly k values.",{k});}));
+ (a,k,step,done)=>{
+  const out:number[]=[],size=a.length-k+1;
+  const result=(write?:number,allocate=false)=>rowOf("out",out,{size,write,allocate});
+  step("out","Reserve the result","Each complete range has one slot.",{k},
+    {work:withRows(calculate(`${a.length} − ${k} + 1 = ${size} slots`),rowOf("a",a),result(undefined,true))});
+  for(let i=0;i<size;i++){
+   out.push(0);
+   for(let j=i;j<i+k;j++){
+    const before=out[i];
+    out[i]+=a[j];
+    const work=withRows(calculate(`${before} + ${operand(a[j])}`,`out[${i}] = ${out[i]}`),rowOf("a",a,{read:[j]}),result(i));
+    step("add","Include "+a[j],"Overlapping positions are counted again for each new range.",{i,j,k,sum:out[i]},
+      {work,structure:sequence("Totals",out),range:interval(i,i+k-1),at:{j}});
+   }
+  }
+  done(out,"Each total includes exactly k values.",{k},{work:withRows(calculate("return out"),rowOf("a",a),result())});
+ }));
 
 function flexible(flip:boolean){
  const add=flip?"1 - a[r]":"a[r]",remove=flip?"1 - a[l]":"a[l]";
