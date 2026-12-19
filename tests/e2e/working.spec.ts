@@ -99,3 +99,86 @@ test("the phone keeps code, calculation, selected path and next array write visi
   await click("Previous step");
   await expect(out.locator("[data-pending=true]")).toHaveCount(3);
 });
+
+for (const path of ["what-if","debug"]){
+  test(path+" shows the same prime calculation on both sides and plays the recorded decisions",async({page})=>{
+    await page.goto("/"+path+"/");
+    await page.getByRole("combobox",{name:"Algorithm",exact:true}).selectOption("is-prime");
+    const debug=path==="debug";
+    await page.getByRole("textbox",{name:debug?/^Test input /i:/^Original /i}).fill("49");
+    if(!debug)await page.getByRole("textbox",{name:/^Modified /i}).fill("49");
+    await page.getByRole("button",{name:debug?/Test this input/:/Compare executions/}).click();
+    const diagrams=page.locator(".comparison-side .working-panel");
+    await expect(diagrams).toHaveCount(2);
+    await expect(diagrams.first().locator(".flow-formula")).toContainText("7 × 7 ≤ 49");
+    await expect(diagrams.last().locator(".flow-formula")).toContainText("7 × 7 < 49");
+    await expect(diagrams.first().locator("[data-taken=true]")).toContainText("True");
+    await expect(diagrams.last().locator("[data-taken=true]")).toContainText("False");
+    await page.getByRole("button",{name:"Restart comparison"}).click();
+    await page.getByRole("button",{name:"Play comparison"}).click();
+    await expect(page.getByRole("slider",{name:"Comparison step"})).not.toHaveValue("0",{timeout:9000});
+    await page.getByRole("button",{name:"Pause comparison"}).click();
+    await expect(page.locator(".comparison-grid")).toHaveAttribute("data-writing","false");
+    await page.getByRole("button",{name:"Restart comparison"}).click();
+    await page.getByRole("button",{name:"Next comparison step"}).click();
+    await expect(diagrams.first().locator(".flow-formula")).toContainText("d = 2");
+    await page.getByRole("button",{name:"Next comparison step"}).click();
+    await expect(diagrams.first().locator(".flow-formula")).toContainText("2 × 2 ≤ 49");
+    await expect(diagrams.last().locator(".flow-formula")).toContainText("2 × 2 < 49");
+  });
+}
+
+test("number, string and list palindromes have a visible flow alongside the data",async({page})=>{
+  const next=()=>page.getByRole("button",{name:"Next step",exact:true}).click();
+  const panel=page.getByRole("region",{name:"Execution visualization"});
+  for(const id of ["number-palindrome","string","list-palindrome"]){
+    await page.goto("/algorithms/"+id+"/");
+    await page.getByRole("button",{name:"Expand player",exact:true}).click();
+    await expect(panel.locator(".flow-formula")).toBeInViewport();
+    await expect(panel.locator(".flow-next")).toBeVisible();
+    for(let i=0;i<(id==="list-palindrome"?5:2);i++)await next();
+    await expect(panel.locator("[data-taken=true]")).toBeInViewport();
+    if(id==="number-palindrome"){
+      await expect(panel.locator(".flow-formula")).toContainText("1221 > 0");
+      await next();
+      await expect(panel.locator("[data-read=true] .work-cell")).toHaveText("1");
+      await next();
+      await expect(panel.locator("[data-write=true] .work-cell")).toHaveText("1");
+    }else{
+      await expect(panel.locator(".flow-formula")).toContainText(id==="string"?'"r" ≠ "r"':"1 ≠ 1");
+      await expect(panel.locator("[data-taken=true]")).toContainText("False");
+      await expect(panel.locator(id==="string"?".array-cell":".linked-node").first()).toBeInViewport();
+    }
+  }
+});
+
+test("stack and queue move one item into the output, and rewind restores it",async({page})=>{
+  for(const kind of ["stack","queue"]){
+    await page.goto("/algorithms/"+kind+"/");
+    const panel=page.getByRole("region",{name:"Execution visualization"});
+    const control=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+    await control("Expand player");
+    const values=panel.getByRole("group",{name:kind+" contents"}).locator("b");
+    await expect(values).toHaveCount(0);
+    await control("Next step");
+    await expect(values).toHaveCount(1);
+    await expect(panel.locator("[data-enter=true]")).toBeInViewport();
+    const bar=page.getByRole("slider",{name:"Execution step"});
+    for(let i=0;i<3;i++)await bar.press("ArrowRight");
+    const before=await values.allTextContents();
+    expect(before.length).toBe(4);
+    const removed=kind==="queue"?before[0]:before[3];
+    await expect(panel.locator(".structure-output")).toHaveCount(0);
+    await control("Next step");
+    await expect(panel.locator(".structure-output")).toContainText("Empty");
+    await control("Next step");
+    await control("Next step");
+    await expect(values).toHaveText(kind==="stack"?before.slice(0,-1):before.slice(1));
+    await expect(panel.locator(".collection-left")).toContainText(removed);
+    await expect(panel.locator(".structure-output [data-write=true] .work-cell")).toHaveText(removed);
+    await expect(panel.locator(".structure-output [data-write=true] .work-cell")).toBeInViewport();
+    await control("Previous step");
+    await expect(values).toHaveText(before);
+    await expect(panel.locator(".structure-output")).toContainText("Empty");
+  }
+});

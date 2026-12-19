@@ -1,4 +1,4 @@
-import { calculate, check } from "../working.ts";
+import { calculate, check, rowOf, withRows, type Working } from "../working.ts";
 import {lesson,solution,method,fn,stmt,assign,branch,ret,times,close,loop,sample,sequence,fault,length,mutable,swap,buffer,divide,either,fixed,vector,type Frame} from "./kit.ts";
 import {merge,makeMerge,simpleSort} from "../approaches/sorting.ts";
 
@@ -16,26 +16,33 @@ function digits(palindrome:boolean){
  [fn(palindrome?"palindrome":"digitSum",palindrome?"boolean":"int","int n"),...(palindrome?[assign("save","original","n")]:[]),assign("init","value","0"),loop("check","n > 0"),assign("read","digit","n % 10"),stmt("add",op),divide("remove","n",10),close("loopEnd"),ret(palindrome?"value == original":"value"),close()],
  ([original],_,bug,step,done)=>{
   let n=original,value=0;
-  const view=()=>({structure:sequence("Digits still to read",String(n).split(""))});
+  // Keep the digit we are consuming and the number being built in view.
+  const digits=(x:number)=>String(x).split("").map(Number);
+  const show=(work:Working,read=false,write=false)=>{
+   const input=digits(n),out=digits(value);
+   return withRows(work,rowOf("n",input,{read:read?[input.length-1]:[]}),
+     rowOf("value",out,{write:write?out.length-1:undefined}));
+  };
   if (palindrome) step("save","Keep the original number","We will need it to check the reversed number.",{original,n},
     {work:calculate(`original = ${n}`,undefined,"Start the reverse")});
-  step("init","Start with zero","No digits have been processed yet.",{n,value},{...view(),work:calculate("value = 0",undefined,"Check the while condition")});
+  step("init","Start with zero","No digits have been processed yet.",{n,value},{work:show(calculate("value = 0",undefined,"Check the while condition"),false,true)});
   const stop=bug?9:0;
   for(;;){
    const more=n>stop;
    step("check","Are there more digits?",more?"Read the rightmost digit next.":"The condition is false. Leave the loop.",{n,value},
-    {...view(),work:check("while",`${n} > ${stop}`,more,"Read a digit",palindrome?"Compare numbers":"Return the sum")});
+    {work:show(check("while",`${n} > ${stop}`,more,"Read a digit",palindrome?"Compare numbers":"Return the sum"))});
    if(!more)break;
    const digit=n%10;
-   step("read","Read the last digit",n+" divided by 10 leaves remainder "+digit+".",{n,digit,value},{...view(),work:calculate(`${n} % 10`,`digit = ${digit}`,palindrome?"Append this digit":"Add this digit"),question:["Which digit is on the right?",digit]});
+   step("read","Read the last digit",n+" divided by 10 leaves remainder "+digit+".",{n,digit,value},{work:show(calculate(`${n} % 10`,`digit = ${digit}`,palindrome?"Append this digit":"Add this digit"),true),question:["Which digit is on the right?",digit]});
    const previous=value, before=n;
    value=palindrome?value*10+digit:value+digit;
-   step("add",palindrome?"Append "+digit:"Add "+digit,palindrome?"Multiplying by ten makes room for one more digit.":"Each digit contributes once, even if its value is zero.",{n,digit,value},{...view(),work:calculate(palindrome?`${previous} × 10 + ${digit}`:`${previous} + ${digit}`,`value = ${value}`,"Drop the last digit"),question:["What is the new value?",value]});
+   step("add",palindrome?"Append "+digit:"Add "+digit,palindrome?"Multiplying by ten makes room for one more digit.":"Each digit contributes once, even if its value is zero.",{n,digit,value},{work:show(calculate(palindrome?`${previous} × 10 + ${digit}`:`${previous} + ${digit}`,`value = ${value}`,"Drop the last digit"),true,true),question:["What is the new value?",value]});
    n=Math.floor(n/10);
-   step("remove","Drop the processed digit","Integer division by ten keeps the part to its left.",{n,value},{...(n?view():{}),work:calculate(`⌊${before} ÷ 10⌋`,`n = ${n}`,"Back to while",true)});
+   step("remove","Drop the processed digit","Integer division by ten keeps the part to its left.",{n,value},{work:show(calculate(`⌊${before} ÷ 10⌋`,`n = ${n}`,"Back to while",true))});
   }
   done(palindrome?String(value===original):value,palindrome?"Compare "+value+" with "+original+".":"Every decimal digit has contributed once.",{original,value},
-    {work:palindrome?calculate(`${value} == ${original}`,`return ${value===original}`):calculate(`return ${value}`,"Sum of digits")});
+    {work:withRows(palindrome?calculate(`${value} == ${original}`,`return ${value===original}`):calculate(`return ${value}`,"Sum of digits"),
+      rowOf("input",digits(original)),rowOf("value",digits(value)))});
  }),
  method("Alternative","Read as text",palindrome?"Compare the characters at opposite ends.":"Read each character and convert it to its digit value.",
  "O(d)","Making the string and scanning its d characters both take linear time.","O(d)","The text representation stores all d digits.",
@@ -44,18 +51,21 @@ function digits(palindrome:boolean){
  [assign("init","total","0"),times("loop","i","0","size"),stmt("add","total += s.charAt(i) - '0'","total += int(s[i])","total += s[i] - '0'","total += Number(s[i])"),close("endLoop"),ret("total")]),close()],
  ([n],_,step,done)=>{
   const s=String(n),frame={structure:sequence("Digits from the left",s.split(""))};let total=0;
-  step("text","Read "+n+" as text","Each character now represents a digit.",{n,size:s.length},frame);
+  const digits=s.split("").map(Number);
+  const show=(work:Working,...read:number[])=>({...frame,work:withRows(work,rowOf("s",digits,{read}))});
+  step("text","Read "+n+" as text","Each character now represents a digit.",{n,size:s.length},
+    show(calculate('s = "' + s + '"',undefined,palindrome?"Check the ends":"Read the first digit")));
   for(let i=0;i<s.length;i++){
    if(palindrome){
     if(i>=s.length-1-i)break;
     const j=s.length-1-i,match=s[i]===s[j];
-    step("test","Compare "+s[i]+" and "+s[j],"Opposite positions must agree.",{i,j},{...frame,question:either("Will these digits match?",match)});
-    if(!match)return done("false","One mismatch is enough.",{i,j},frame,"miss");
+    step("test","Compare "+s[i]+" and "+s[j],"Opposite positions must agree.",{i,j},{...show(check("if",s[i]+" ≠ "+s[j],!match,"Return false",i+1<j-1?"Move inward":"Finish checking"),i,j),question:either("Will these digits match?",match)});
+    if(!match)return done("false","One mismatch is enough.",{i,j},show(calculate("return false","Digits differ"),i,j),"miss");
    }else{
-    total+=Number(s[i]);step("add","Read "+s[i],"Convert the character to its numeric value before adding.",{i,total},{...frame,question:["What does total become?",total]});
+    const before=total;total+=Number(s[i]);step("add","Read "+s[i],"Convert the character to its numeric value before adding.",{i,total},{...show(calculate(before+" + "+s[i],"total = "+total,i+1<s.length?"Next digit":"Return the sum",i+1<s.length),i),question:["What does total become?",total]});
    }
   }
-  done(palindrome?"true":total,palindrome?"All opposite characters agree.":"All characters contributed.",{size:s.length},frame);
+  done(palindrome?"true":total,palindrome?"All opposite characters agree.":"All characters contributed.",{size:s.length},show(calculate(palindrome?"return true":"return "+total,palindrome?"All pairs match":"Sum of digits")));
  }));
 }
 

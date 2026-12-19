@@ -1,3 +1,4 @@
+import {Typed} from "./working-panel";
 import type { TraceStep } from "@/lib/algorithms/types";
 import { ArrowLeft,ArrowRight } from "lucide-react";
 
@@ -14,7 +15,7 @@ export function GridView({step,output=false}:{step:TraceStep;output?:boolean}){
   <tbody>{Array.from({length:rows},(_,r)=><tr key={r}><th scope="row">{r}</th>
     {values.slice(r*columns,(r+1)*columns).map((value,c)=>{
      const i=r*columns+c;
-     return <td key={i} data-index={i} data-hot={grid?grid.active===i:selected(step,i)}>{value}</td>;
+     return <td key={i} data-index={i} data-hot={grid?grid.active===i:selected(step,i)}>{grid&&step.lineId==="write"&&grid.active===i?<Typed key={step.index} delay={.5}>{String(value)}</Typed>:value}</td>;
     })}
   </tr>)}</tbody>
  </table>;

@@ -1,3 +1,5 @@
+import {flowForStep} from "../lib/algorithms/structure-flow.ts";
+import {languages} from "../lib/algorithms/languages.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getAlgorithm, algorithms } from "../lib/algorithms/index.ts";
@@ -5,6 +7,7 @@ import { getExercise } from "../lib/algorithms/exercises/index.ts";
 import { approachesFor } from "../lib/algorithms/approaches/index.ts";
 import { MAX_TRACE_STEPS } from "../lib/algorithms/trace.ts";
 import { generatePredictions } from "../lib/learning/predictions.ts";
+import {firstDivergence} from "../lib/learning/variants.ts";
 
 const prime = getAlgorithm("is-prime")!;
 
@@ -122,4 +125,70 @@ test("the stack and queue output appear only when created, then grow with each r
     assert.deepEqual(steps.filter(s=>s.lineId==="pop").map(s=>s.structure?.output),
       id==="stack"?[[4],[4,7]]:[[7],[7,4]]);
   }
+});
+
+test("the comparison stops on the first different decision, before the next source line",()=>{
+  const original=prime.run([49]);
+  const changed=getExercise("is-prime")!.run([49],undefined,true);
+  const fork=firstDivergence(original,changed)!;
+  assert.equal(fork.reference.lineId,"loop");
+  assert.equal(fork.modified.lineId,"loop");
+  assert.equal(fork.reference.work?.expression,"7 × 7 ≤ 49");
+  assert.equal(fork.modified.work?.expression,"7 × 7 < 49");
+  assert.equal(fork.reference.work?.decision?.value,true);
+  assert.equal(fork.modified.work?.decision?.value,false);
+  assert.equal(firstDivergence(prime.run([29]),getExercise("is-prime")!.run([29],undefined,true)),null);
+});
+
+test("all lessons and approaches show calculations and a path through each preset in each language",()=>{
+  let methods=0;
+  for(const lesson of algorithms)for(const method of approachesFor(lesson.id)){
+    methods++;
+    for(const preset of lesson.presets){
+      const trace=method.run(preset.array,preset.parameter);
+      for(const lang of languages){
+        const source=method.source(lang.id);
+        for(const step of trace.steps){
+          const why=[lesson.id,method.key,preset.label,lang.id,step.lineId].join(" / ");
+          const work=flowForStep(trace,step,source);
+          assert.ok(work.expression.trim(),why);
+          assert.doesNotMatch(JSON.stringify(work),/undefined|NaN|Infinity|\\u0000/,why);
+          assert.ok(step.terminal||work.decision||work.next,why);
+          if(work.decision)assert.ok(work.decision.yes&&work.decision.no,why);
+          if(!step.work&&!step.terminal&&!work.decision){
+            const next=source.findIndex(row=>row.id===trace.steps[step.index+1].lineId)+1;
+            assert.ok(next>0&&work.next?.endsWith(String(next)),why);
+          }
+        }
+      }
+    }
+  }
+  assert.ok(algorithms.length>=80&&methods>=173);
+});
+
+test("palindromes show the exact digit, character and node pair being checked",()=>{
+  const steps=getAlgorithm("number-palindrome")!.run([120]).steps;
+  const writes=steps.filter(s=>s.lineId==="add");
+  assert.deepEqual(writes.map(s=>s.work?.rows?.[1].values),[[0],[2],[2,1]]);
+  assert.deepEqual(writes.map(s=>s.work?.rows?.[0].read),[[2],[1],[0]]);
+  assert.equal(steps.at(-1)?.work?.expression,"21 == 120");
+  for(const id of ["string","list-palindrome"] as const){
+    const method=approachesFor(id).find(m=>m.key==="reference")!;
+    const trace=method.run([97,98,99,97]);
+    const tests=trace.steps.filter(s=>s.lineId===(id==="string"?"compare":"test"))
+      .map(s=>flowForStep(trace,s,method.source("java")));
+    assert.deepEqual(tests.map(w=>w.decision?.value),[false,true]);
+    assert.equal(tests[1].expression,id==="string"?'"b" ≠ "c"':"98 ≠ 99");
+  }
+});
+
+test("binary search shows substituted comparisons and an actual jump back to the loop",()=>{
+  const method=approachesFor("binary-search").find(m=>m.key==="reference")!;
+  const trace=method.run([2,5,8,12,16,23,38],23);
+  const at=(id:string)=>flowForStep(trace,trace.steps.find(s=>s.lineId===id)!,method.source("java"));
+  assert.equal(at("mid").evaluation,"mid = 3");
+  assert.equal(at("compare").expression,"12 < 23");
+  assert.equal(at("compare").decision?.value,true);
+  assert.equal(at("right").repeat,true);
+  assert.equal(at("right").evaluation,"low = 4");
 });

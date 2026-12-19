@@ -1,4 +1,4 @@
-import {calculate,check,showBuffer} from "../working.ts";
+import {calculate,check,showBuffer,rowOf} from "../working.ts";
 import {lesson,solution,method,fn,stmt,assign,branch,ret,times,close,loop,sample,sequence,fault,length,buffer,either,fixed} from "./kit.ts";
 
 const recent=lesson({
@@ -75,12 +75,26 @@ const ticket=lesson({
  [fn("simulate","int","int[] a, int k"),length,buffer("copy","left","n"),buffer("allocate","q","n"),times("setup","i","0","n"),stmt("value","left[i] = a[i]"),stmt("enqueue","q[i] = i"),close("endSetup"),
  assign("head","front","0"),assign("tail","back","0"),assign("init","seconds","0"),loop("loop","left[k] > 0"),assign("first","p","q[front]"),stmt("advance","front = (front + 1) % n"),stmt("buy","left[p] -= 1"),stmt("tick","seconds += 1"),branch("more","left[p] > 0"),stmt("return","q[back] = p"),stmt("move","back = (back + 1) % n"),close("endTest"),close("endLoop"),ret("seconds"),close()],
  (a,k,step,done)=>{
-  const q=a.map((_,i)=>i),left=[...a];let seconds=0;
-  const view=()=>({structure:sequence("Queue · person / tickets left",q.map(i=>i+" / "+left[i]),"queue")});
-  step("init","Line up the buyers","The front person buys first.",{k,seconds},view());
+  const q:number[]=[],left:number[]=[];let seconds=0;
+  const tickets=(write?:number)=>rowOf("left",left,{size:a.length,write});
+  const view=(write?:number)=>({buffers:[tickets(write)],structure:sequence("Queue · person indices",q,"queue")});
+  step("copy","Allocate the remaining tickets","Each slot belongs to one person.",{n:a.length},{buffers:[{...tickets(),allocate:true}]});
+  step("allocate","Create an empty queue","People join in input order.",{n:a.length},view());
+  a.forEach((x,i)=>{
+   left.push(x);
+   step("value","Copy "+x+" tickets","Store this person's remaining purchases.",{i},{...view(i),at:{i}});
+   q.push(i);
+   step("enqueue","Enqueue person "+i,"The queue holds person indices.",{i,size:q.length},{...view(),at:{i}});
+  });
+  step("init","Start the clock","The front person buys first.",{k,seconds},view());
   while(left[k]){
-   const p=q.shift()!;left[p]--;seconds++;
-   step("tick","Sell a ticket to person "+p,"One purchase consumes one second.",{k,p,seconds,remaining:left[p]},{...view(),at:{p},question:either("Will this person return to the line?",left[p]>0)});
+   const p=q.shift()!;
+   step("first","Serve person "+p,"Read the front index and take that person out of the waiting line.",{p,k,seconds},{...view(),at:{p}});
+   left[p]--;
+   step("buy","Sell one ticket","Only this person's remaining count changes.",{p,k,remaining:left[p]},{...view(p),at:{p}});
+   seconds++;
+   step("tick","Advance the clock","One purchase consumes one second.",{k,p,seconds,remaining:left[p]},{...view(),at:{p},question:either("Will this person return to the line?",left[p]>0)});
+   step("more","Are any tickets left?",left[p]?"Wait for another turn.":"This person is finished.",{p,k,remaining:left[p]},view());
    if(left[p]){q.push(p);step("return","Rejoin at the back","Everyone already waiting gets a turn first.",{p,k,seconds},view());}
   }done(seconds,"Person "+k+" just finished.",{k,seconds},view());
  }));

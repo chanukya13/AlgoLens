@@ -3,6 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { ArrowDown, ArrowRight, Check, CornerLeftUp, Split, Workflow } from "lucide-react";
 import type { Trace, TraceStep } from "@/lib/algorithms/types";
+import { collectionChange } from "@/lib/algorithms/collections";
 import type { CellRow, Decision, Working } from "@/lib/algorithms/working";
 
 // The complete value stays available to screen readers. In the visual layer a
@@ -33,7 +34,7 @@ function Fork({decision}: {decision:Decision}) {
   </div>;
 }
 
-function Formula({work,terminal}: {work:Working;terminal:boolean}) {
+export function Formula({work,terminal}: {work:Working;terminal:boolean}) {
   const {expression,evaluation,decision,next,repeat}=work;
   return <div className="flow-operation" data-terminal={terminal}>
     <div className="flow-formula">
@@ -95,6 +96,45 @@ export function Row({row,index}: {row:CellRow;index:number}) {
   </div>;
 }
 
+// The previous item remains visible only as an explicitly labelled departure.
+// The row itself always contains the exact items present at this step.
+export function Collection({trace,step}:{trace:Trace;step:TraceStep}){
+  const box=useRef<HTMLDivElement>(null);
+  const change=collectionChange(trace,step);
+  useEffect(()=>{
+    const node=box.current;
+    if(!node)return;
+    node.scrollLeft=node.dataset.side==="front"?0:node.scrollWidth;
+  },[step.index]);
+  if(!change)return null;
+  const {name,kind,values,entering,leaving,incoming,outgoing,rotation,initialized}=change;
+  const stack=kind==="stack";
+  const label=name.toLowerCase()===kind?name:name+" · "+kind;
+  return <div className="collection" data-kind={kind}>
+    <div className="collection-caption">
+      <strong>{label}</strong>
+      {rotation?<span>Front → rear · {incoming}</span>:initialized?<span>{values.length} loaded</span>:
+       leaving?<span className="collection-left" key={step.index}>{stack?"Pop":"Dequeue"} {outgoing}</span>:
+       entering?<span className="collection-joined" key={step.index}>{stack?"Push":"Enqueue"} {incoming}</span>:
+       <span>Size {values.length}</span>}
+    </div>
+    {leaving&&<span key={"exit"+step.index} aria-hidden="true" className="collection-exit">{outgoing}</span>}
+    <div className="collection-track" tabIndex={0} ref={box} role="group" aria-label={kind+" contents"}
+      data-side={!stack&&leaving&&!rotation?"front":"back"}>
+      {!values.length&&<span className="collection-empty">Empty</span>}
+      {values.map((value,i)=>{
+        const last=i===values.length-1,added=entering&&last;
+        const position=stack?(last?"top":i):(i===0?"front":last?"rear":i);
+        return <div className="collection-item" data-enter={added} data-shift={!stack&&leaving&&!added}
+          key={i+"-"+step.index} aria-label={position+" · "+value}>
+          <b>{added||initialized?<Typed delay={initialized ? .7*i/values.length : .47} duration={initialized ? .22 : .28}>{String(value)}</Typed>:value}</b>
+          <small>{position}</small>
+        </div>;
+      })}
+    </div>
+  </div>;
+}
+
 function RecentDivisors({trace,step}: {trace:Trace;step:TraceStep}) {
   // Scan backwards from the current event. Seeking back cannot reveal a later test.
   const trials:TraceStep[]=[];
@@ -114,7 +154,7 @@ function RecentDivisors({trace,step}: {trace:Trace;step:TraceStep}) {
 }
 
 // Match the names in the Python sources without changing shared snapshots.
-function pythonFormula(work:Working, arraySum:boolean):Working {
+export function pythonFormula(work:Working, arraySum:boolean):Working {
   const format=(value:string)=>{
     const text=value.replace(/\bfalse\b/g,"False").replace(/\btrue\b/g,"True");
     return arraySum?text.replace(/\bsum\b/g,"total"):text;
@@ -140,6 +180,7 @@ export function WorkingPanel({work,step,trace,line,language}: {work:Working;step
           <Formula key={step.index} work={language==="python"?pythonFormula(work,trace.algorithm==="array"||trace.algorithm==="recursion"):work} terminal={step.terminal}/>
         </div>
         {rows?.slice(1).map(row=><Row key={row.name} row={row} index={step.index}/>)}
+        <Collection trace={trace} step={step}/>
         {history&&<RecentDivisors trace={trace} step={step}/>}
         {context&&context.items.length>0&&<div className="flow-context">
           <span>{context.label}</span>

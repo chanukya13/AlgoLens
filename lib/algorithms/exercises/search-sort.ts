@@ -1,3 +1,4 @@
+import {calculate,check} from "../working.ts";
 import {exercise,fn,row,stmt,assign,ret,branch,times,loop,close,length,sample,sequence,fault} from "./kit.ts";
 import type {Range} from "../types.ts";
 
@@ -13,12 +14,15 @@ const factorial=exercise({
 },([n],_,bug,emit,done)=>{
  const stack:number[]=[];const frame=()=>sequence("Pending calls",stack.map(x=>x+"!"),"stack");
  function solve(x:number):number{
-  stack.push(x);emit("call","Enter "+x+"!",x?"A smaller call will supply the remaining product.":"Zero is the stopping case.",{n:x,depth:stack.length},{structure:frame(),question:["What will the next call’s argument be?",x]});
-  const value=x?x*solve(x-1):bug?0:1;stack.pop();
+  stack.push(x);emit("call","Enter "+x+"!",x?"A smaller call will supply the remaining product.":"Zero is the stopping case.",{n:x,depth:stack.length},{structure:frame(),work:check("if",x+" == 0",x===0,"Return "+(bug?0:1),x?"Call "+(x-1)+"!":"Call again"),question:["What will the next call’s argument be?",x]});
+  const smaller=x?solve(x-1):undefined;
+  const value=smaller===undefined?(bug?0:1):x*smaller;stack.pop();
+  const work=x?calculate(x+" × "+smaller,"return "+value,x===n?undefined:"Resume "+(x+1)+"!"):
+    calculate("return "+value,undefined,n?"Resume 1!":undefined);
   const why=x?"Multiply "+x+" by the value returned from the smaller call.":"The factorial of zero is one.";
   const vars={n:x,returned:value,depth:stack.length};
-  if(x===n)done(value,why,vars,{structure:frame()},x?"done":"base");
-  else emit(x?"done":"base","Return "+value,bug?"The changed base case affects this product.":why,vars,{structure:frame(),question:["What value will this call return?",value]});
+  if(x===n)done(value,why,vars,{structure:frame(),work},x?"done":"base");
+  else emit(x?"done":"base","Return "+value,bug?"The changed base case affects this product.":why,vars,{structure:frame(),work,question:["What value will this call return?",value]});
   return value;
  }
  solve(n);

@@ -1,3 +1,4 @@
+import {rowOf} from "../working.ts";
 import {lesson,solution,method,fn,stmt,assign,branch,ret,times,close,loop,sample,sequence,fault,length,nodeLinks,either,fixed,vector,plus,boolReturn,reverseLoop,type Frame} from "./kit.ts";
 
 const pair=lesson({
@@ -69,10 +70,12 @@ const remove=lesson({
  [fn("keep","Node","Node head, int target"),stmt("init","List<Node> kept = new ArrayList<>()","kept = []","vector<Node*> kept","const kept = []"),walk("scan","head"),branch("test","head.value != target","head.value != target","head->value != target","head.value != target"),stmt("add","kept.add(head)","kept.append(head)","kept.push_back(head)","kept.push(head)"),close("endTest"),forward("head","move"),close("endScan"),
  stmt("size","int n = kept.size()","n = len(kept)","int n = (int)kept.size()","const n = kept.length"),reverseLoop("back","i","n - 1"),stmt("set","kept.get(i).next = head","kept[i].next = head","kept[i]->next = head","kept[i].next = head"),stmt("link","head = kept.get(i)","head = kept[i]","head = kept[i]","head = kept[i]"),close("endBack"),ret("head"),close()],
  (a,target,step,done)=>{
-  const kept:number[]=[];step("init","Collect surviving nodes","Keep references instead of copying values.",{target},frame(a,{}));
-  a.forEach((v,i)=>{if(v!==target)kept.push(i);step(v===target?"test":"add","Inspect node "+i,"Only references to nonmatching nodes enter the buffer.",{target,saved:kept.length},frame(a,{head:i}));});
-  for(let i=kept.length-1;i>=0;i--)step("link","Attach node "+kept[i],"Prepending survivors in reverse order restores their original order.",{i,head:kept[i]},retained(a,kept.slice(i),{head:kept[i]}));
-  done(kept.map(i=>a[i]),"Return the rebuilt head.",{head:kept[0]??null},retained(a,kept,{}));
+  const kept:number[]=[];
+  const buffer=(write?:number)=>[rowOf("kept",kept,{write})];
+  step("init","Collect surviving nodes","Keep references instead of copying values.",{target},{...frame(a,{}),buffers:buffer()});
+  a.forEach((v,i)=>{if(v!==target)kept.push(i);step(v===target?"test":"add","Inspect node "+i,"Only references to nonmatching nodes enter the buffer.",{target,saved:kept.length},{...frame(a,{head:i}),buffers:buffer(v===target?undefined:kept.length-1)});});
+  for(let i=kept.length-1;i>=0;i--)step("link","Attach node "+kept[i],"Prepending survivors in reverse order restores their original order.",{i,head:kept[i]},{...retained(a,kept.slice(i),{head:kept[i]}),buffers:buffer()});
+  done(kept.map(i=>a[i]),"Return the rebuilt head.",{head:kept[0]??null},{...retained(a,kept,{}),buffers:buffer()});
  }));
 
 const palindrome=lesson({
@@ -87,12 +90,14 @@ const palindrome=lesson({
  [fn("palList","boolean","Node head"),stmt("init","List<Integer> a = new ArrayList<>()","a = []","vector<int> a","const a = []"),walk("scan","head"),stmt("add","a.add(head.value)","a.append(head.value)","a.push_back(head->value)","a.push(head.value)"),forward("head","move"),close("endScan"),
  assign("start","l","0"),stmt("right","int r = a.size() - 1","r = len(a) - 1","int r = (int)a.size() - 1","let r = a.length - 1"),loop("pair","l < r"),branch("test","!a.get(l).equals(a.get(r))","a[l] != a[r]","a[l] != a[r]","a[l] != a[r]"),boolReturn(false,"fail"),close("endTest"),stmt("inc","l += 1"),stmt("dec","r -= 1"),close("endPair"),boolReturn(true),close()],
  (a,_,bug,step,done)=>{
-  const values:number[]=[];step("init","Begin at the head","A next link alone cannot take us backward.",{size:0},frame(a,{}));
-  a.forEach((x,i)=>{values.push(x);step("add","Save "+x,"Indexed values make the reverse direction accessible.",{i,saved:values.join(", ")},frame(a,{head:i}));});
+  const values:number[]=[];
+  const show=(at:Record<string,number>,write?:number)=>({...frame(a,at),buffers:[rowOf("a",values,{write,read:at.l===undefined?[]:[at.l,at.r]})]});
+  step("init","Begin at the head","A next link alone cannot take us backward.",{size:0},show({}));
+  a.forEach((x,i)=>{values.push(x);step("add","Save "+x,"Indexed values make the reverse direction accessible.",{i,saved:values.join(", ")},show({head:i},i));});
   for(let l=bug?1:0,r=a.length-1;l<r;l++,r--){
-   const same=values[l]===values[r];step("test","Compare "+a[l]+" with "+a[r],"Compare values, even though the nodes themselves are different.",{l,r},{...frame(a,{l,r}),question:either("Do these values match?",same)});
-   if(!same)return done("false","One pair disagrees.",{l,r},frame(a,{l,r}),"fail");
-  }done("true","All mirrored pairs agree.",{size:a.length},frame(a,{}));
+   const same=values[l]===values[r];step("test","Compare "+a[l]+" with "+a[r],"Compare values, even though the nodes themselves are different.",{l,r},{...show({l,r}),question:either("Do these values match?",same)});
+   if(!same)return done("false","One pair disagrees.",{l,r},show({l,r}),"fail");
+  }done("true","All mirrored pairs agree.",{size:a.length},show({}));
  },"Optimal time"),
  method("Optimal space","Repeated walks","Walk from the head again to reach each mirrored partner.","O(n²)","Up to n/2 walks each cross at least half of the list.","O(1)","A few node references and counters replace the value buffer.",
  [fn("walkPairs","boolean","Node head"),assign("init","n","0"),node("first","p","head"),walk("count","p"),stmt("inc","n += 1"),forward("p","advance"),close("endCount"),stmt("reset","p = head"),assign("start","i","0"),loop("pairs","2 * i < n - 1"),node("right","q","head"),times("walk","j","0","n - i - 1"),forward("q","move"),close("endWalk"),branch("test","p.value != q.value","p.value != q.value","p->value != q->value","p.value != q.value"),boolReturn(false,"fail"),close("endTest"),forward("p","next"),stmt("grow","i += 1"),close("endPairs"),boolReturn(true),close()],

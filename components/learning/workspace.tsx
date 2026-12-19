@@ -14,11 +14,10 @@ import {LayoutTools,usePlayerLayout} from "./player-layout";
 import { getAlgorithm } from "@/lib/algorithms";
 import { parseLessonInput,formatLessonInput } from "@/lib/algorithms/foundations";
 import { parseParameter } from "@/lib/algorithms/trace";
-import { createPlayback,playbackReducer } from "@/lib/playback";
+import { createPlayback,playbackReducer,stepDuration } from "@/lib/playback";
 import type { Preset, TraceStep } from "@/lib/algorithms/types";
 import { Button } from "@/components/ui/button";
 import { CodePanel } from "./code-panel";
-import { WorkingPanel } from "./working-panel";
 import { Visualization } from "./visualization";
 import { PredictionCard } from "@/components/intelligence/prediction-card";
 import { useProgress } from "@/components/intelligence/progress-provider";
@@ -44,8 +43,7 @@ export function AlgorithmWorkspace({id}:{id:string}){
   const step=trace.steps[playback.index]??trace.steps[0],last=trace.steps.length-1;
   const [manualWrite,setManualWrite]=useState(false);
   const source=useMemo(()=>method.source(language),[method,language]);
-  const line=source.findIndex(row=>row.id===step.lineId)+1;
-  const duration=step.work ? (step.work.decision ? 2900 : 2400) : 950;
+  const duration=stepDuration(step);
   const inkTime=Math.min(duration*.48,1250)/playback.speed;
   function nextStep(){setManualWrite(true);dispatch({type:"next"});}
   const [predictionMode,setPredictionMode]=useState(false);
@@ -177,8 +175,7 @@ export function AlgorithmWorkspace({id}:{id:string}){
       </div>}
       <div className="trace-deck">
        <CodePanel key={method.key} algorithm={algorithm} step={step} solution={method}/>
-       {step.work?<WorkingPanel work={step.work} step={step} trace={trace} line={line} language={language}/>:
-        <Visualization id={algorithm.id} step={step} previous={trace.steps[step.index-1]}/>}
+       <Visualization trace={trace} step={step} source={source} language={language}/>
        <StatePanel step={step} previous={trace.steps[step.index-1]}/>
        <section id="explanation" className="panel explanation-panel" aria-label="Step explanation">
         <div className="panel-heading"><span className="panel-title"><Lightbulb size={17}/> Step explanation</span><span className="pill">Step {step.index+1}</span></div>

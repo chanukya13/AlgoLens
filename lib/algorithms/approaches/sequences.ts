@@ -129,9 +129,15 @@ export const iterFactorial=method("Optimal","Running product","Multiply from 1 t
  "O(n)","The loop performs one multiplication per integer through n.","O(1)","The counter and product fit fixed-width integers under the input limit.",
  [fn("product","int","int n"),assign("init","product","1"),times("loop","i","1","n + 1"),stmt("mul","product *= i"),close("loopEnd"),ret("product"),close()],
  ([n],_,step,done)=>{
-  let product=1;step("init","Start at 1","An empty product is 1, including 0!.",{n,product});
-  for(let i=1;i<=n;i++){product*=i;step("mul","Multiply by "+i,"The product now equals "+i+"!.",{i,product},{question:["What will the product become?",product]});}
-  done(product,"All factors have been included.",{n,product});
+  let product=1;step("init","Start at 1","An empty product is 1, including 0!.",{n,product},{work:calculate("product = 1",undefined,"Check i")});
+  for(let i=1;;i++){
+   step("loop","Check the factor","Use the factors from 1 through "+n+".",{i,n,product},
+    {work:check("for",i+" < "+(n+1),i<=n,"Multiply by "+i,"Return product")});
+   if(i>n)break;
+   const before=product; product*=i;
+   step("mul","Multiply by "+i,"The product now equals "+i+"!.",{i,product},{work:calculate(before+" × "+i,"product = "+product,"Next factor",true),question:["What will the product become?",product]});
+  }
+  done(product,"All factors have been included.",{n,product},{work:calculate("return "+product,n+"!")});
  });
 export const itCount=method("Optimal","Iterative count","Scan the input once and increase a counter for each matching position.",
  "O(n)","Every value must be compared with the target once.","O(1)","One index and one count replace the recursive call stack.",

@@ -11,6 +11,7 @@ export interface TraceStep {
   readonly index: number;
   readonly lineId: string;
   readonly work?: import("./working.ts").Working;
+  readonly buffers?: readonly import("./working.ts").CellRow[];
   readonly array: readonly number[];
   readonly pointers: readonly Pointer[];
   readonly variables: Readonly<Record<string, Value>>;

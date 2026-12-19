@@ -43,7 +43,8 @@ function matrix(rotate:boolean){
  }):method("Alternative","Read column by column","Fill the output in order by scanning each input column from top to bottom.","O(r × c)","Visit all r rows for each of c columns.","O(1)","Only three counters are needed in addition to the returned grid.",
  [fn("columns","int[]","int[] a, int cols"),length,size,buffer("init","out","n"),assign("start","p","0"),times("outer","c","0","cols"),times("inner","r","0","rows"),stmt("write","out[p] = a[r * cols + c]"),stmt("move","p += 1"),close("endInner"),close("endOuter"),ret("out"),close()],
  (a,cols,step,done)=>{const rows=a.length/cols,out:number[]=[];const view=()=>outputGrid(a.map((_,i)=>out[i]??"·"),rows,out.length-1);
-  step("start","Read down the first column","A column becomes one complete output row.",{cols,rows,p:0});
+  step("init","Allocate the output grid","Reserve one slot for every input cell.",{cols,rows},view());
+  step("start","Read down the first column","A column becomes one complete output row.",{cols,rows,p:0},view());
   for(let c=0;c<cols;c++)for(let r=0;r<rows;r++){const i=r*cols+c;out.push(a[i]);step("write","Append "+a[i],"The original column stays fixed while the row increases.",{r,c,p:out.length-1},{...view(),at:{i}});}
   done(out,"All columns have become rows.",{cols:rows,rows:cols},view());
  }),true);

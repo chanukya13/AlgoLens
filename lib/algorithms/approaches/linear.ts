@@ -1,4 +1,4 @@
-import {calculate,check,showBuffer} from "../working.ts";
+import {calculate,check,showBuffer,rowOf} from "../working.ts";
 import { method, fn, stmt, ret, branch, close, assign, length, stringLength, times, loop, boolReturn, sequence, buffer, totals, mutable, swap } from "./kit.ts";
 
 export const stackArray=method("Optimal space","Use the input as a stack","Treat the input as an already loaded stack. A top index lets us pop from the end without copying the input first.",
@@ -7,6 +7,7 @@ export const stackArray=method("Optimal space","Use the input as a stack","Treat
  (a,_,step,done)=>{
   const out:number[]=[];let top=a.length;
   const view=()=>({structure:{...sequence("Remaining stack",a.slice(0,top),"stack")!,output:[...out]}});
+  step("init","Allocate the output array","Reserve one slot per value. No value has been popped yet.",{n:a.length},view());
   step("top","Load the input as a stack","The top starts just past the last occupied slot.",{top},view());
   for(let i=0;i<a.length;i++){
    top--;step("pop","Pop index "+top,"The last live position holds the next output.",{i,top},{...view(),at:{top},question:["What index will be popped?",top]});
@@ -62,11 +63,16 @@ export const shiftQueue=method("Brute force","Shift after serving","Use a flat q
  [fn("serve","int[]"),length,stmt("queue","int[] q = a.clone()","q = a.copy()","vector<int> q = a","const q = [...a]"),buffer("init","out","n"),
  times("outer","i","0","n"),stmt("serve","out[i] = q[0]"),times("inner","j","1","n - i"),stmt("shift","q[j - 1] = q[j]"),close("innerEnd"),close("outerEnd"),ret("out"),close()],
  (a,_,step,done)=>{
-  const q=[...a],out:number[]=[];const view=()=>({structure:{...sequence("Waiting queue",q,"queue")!,output:[...out]}});
-  step("queue","Copy requests in arrival order","Serve index 0 every time.",{size:q.length},view());
+  const q=[...a],out:number[]=[];
+  const view=(write?:number)=>({
+   structure:{...sequence("Waiting queue",a.slice(out.length),"queue")!,output:[...out]},
+   buffers:[rowOf("q",q,{write})]
+  });
+  step("queue","Copy requests in arrival order","Serve index 0 every time.",{size:q.length},{buffers:[rowOf("q",q,{allocate:true})]});
+  step("init","Allocate the output array","Write each request as it leaves the queue.",{n:a.length},view());
   for(let i=0;i<a.length;i++){
    out.push(q[0]);step("serve","Serve "+q[0],"This request has waited the longest.",{i,served:q[0]},{...view(),at:{i},question:["Which ID is served next?",q[0]]});
-   for(let j=1;j<q.length;j++){q[j-1]=q[j];step("shift","Move slot "+j+" one place left","Close the gap made by serving the front.",{i,j},view());}
+   for(let j=1;j<q.length;j++){q[j-1]=q[j];step("shift","Move slot "+j+" one place left","Close the gap made by serving the front.",{i,j},view(j-1));}
    q.pop();
   }
   done(out,"All requests left in arrival order.",{size:0},view());

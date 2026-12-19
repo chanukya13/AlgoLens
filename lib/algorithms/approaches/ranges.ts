@@ -75,6 +75,7 @@ export function pivot(prefix:boolean){
  (a,_,step,done)=>{
   const pre=[0];const view=()=>prefix?totals("Prefix sums",pre):{};
   step("length","Check each possible pivot","Exclude the candidate from both sides.",{n:a.length});
+  if(prefix)step("prefix","Allocate the prefix array","Slot zero holds the empty prefix.",{n:a.length},view());
   if(prefix)a.forEach((x,i)=>{pre.push(pre[i]+x);step("acc","Store prefix "+(i+1),"Reuse the previous total.",{i,total:pre[i+1]},{...view(),at:{i}});});
   for(let i=0;i<a.length;i++){
    let left=0,right=0;
@@ -134,6 +135,7 @@ export function windowMethod(kind:"max"|"min"|"even",prefix:boolean){
   let best=0;const pre=[0],value=(x:number)=>even?Number(x%2===0):x;
   const view=()=>prefix?{structure:sequence("Prefix totals",pre)}:{};
   step("init","Prepare to compare windows","The first complete window will set the baseline, even if it is negative. The initial zero is a placeholder.",{k,best});
+  if(prefix)step("prefix","Allocate the prefix array","Start with the empty prefix and fill one slot per value.",{n:a.length,k},view());
   if(prefix)a.forEach((x,i)=>{pre.push(pre[i]+value(x));step("acc","Record prefix "+(i+1),"Add "+value(x)+" to the previous total.",{i,k,total:pre[i+1]},{...view(),at:{i}});});
   for(let i=0;i<=a.length-k;i++){
    let sum=0;
