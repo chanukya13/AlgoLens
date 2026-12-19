@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect,useMemo,useReducer,useState } from "react";
+import { useEffect,useMemo,useReducer,useState,type CSSProperties } from "react";
 import { Play, Pause, SkipBack, SkipForward, RotateCcw, Lightbulb, Terminal, CheckCircle2, AlertCircle, Braces, SlidersHorizontal, Clock3, Layers, Info, ChevronDown, BookOpen, ListChecks, CircleCheck } from "lucide-react";
 import { useWorkspacePreferences } from "@/components/workspace-preferences";
 import { displayInput,displayResult,inputLabel,topicFor } from "@/lib/algorithms/topics";
@@ -14,7 +14,7 @@ import {LayoutTools,usePlayerLayout} from "./player-layout";
 import { getAlgorithm } from "@/lib/algorithms";
 import { parseLessonInput,formatLessonInput } from "@/lib/algorithms/foundations";
 import { parseParameter } from "@/lib/algorithms/trace";
-import { createPlayback,playbackReducer } from "@/lib/playback";
+import { createPlayback,playbackReducer,stepDuration } from "@/lib/playback";
 import type { Preset, TraceStep } from "@/lib/algorithms/types";
 import { Button } from "@/components/ui/button";
 import { CodePanel } from "./code-panel";
@@ -26,7 +26,7 @@ import { createSessionId,gradeQuestion,questionEvent,type Grade } from "@/lib/le
 import { summarize } from "@/lib/learning/progress";
 export function AlgorithmWorkspace({id}:{id:string}){
   const algorithm=getAlgorithm(id)!;
-  const {ready,setAlgorithm}=useWorkspacePreferences();
+  const {ready,setAlgorithm,language}=useWorkspacePreferences();
   useEffect(()=>{if(ready)setAlgorithm(algorithm.id);},[algorithm.id,ready,setAlgorithm]);
   const topic=topicFor(id),problem=problemInfo(algorithm.id);
   const methods=useMemo(()=>approachesFor(algorithm.id),[algorithm.id]);
@@ -41,6 +41,11 @@ export function AlgorithmWorkspace({id}:{id:string}){
   const [error,setError]=useState(""),[dirty,setDirty]=useState(false);
   useEffect(()=>{paused.current=()=>dispatch({type:"pause"});},[paused]);
   const step=trace.steps[playback.index]??trace.steps[0],last=trace.steps.length-1;
+  const [manualWrite,setManualWrite]=useState(false);
+  const source=useMemo(()=>method.source(language),[method,language]);
+  const duration=stepDuration(step);
+  const inkTime=Math.min(duration*.48,1250)/playback.speed;
+  function nextStep(){setManualWrite(true);dispatch({type:"next"});}
   const [predictionMode,setPredictionMode]=useState(false);
   const [session,setSession]=useState(()=>createSessionId("prediction"));
   const [resolved,setResolved]=useState<Set<string>>(()=>new Set());
@@ -55,7 +60,7 @@ export function AlgorithmWorkspace({id}:{id:string}){
   const blocked=!!visibleQuestion||dirty;
   const sessionResults=summarize(data.events.filter(e=>e.sessionId===session));
   function resetPrediction(){setCollapsedQuestion(undefined);setResolved(new Set());setFeedback(null);setSession(createSessionId("prediction"));}
-  function restart(){dispatch({type:"restart"});resetPrediction();}
+  function restart(){setManualWrite(false);dispatch({type:"restart"});resetPrediction();}
   function togglePrediction(){restart();setPredictionMode(v=>!v);}
   function answerPrediction(response:string|null){
     if(!pending||dirty)return;
@@ -64,8 +69,18 @@ export function AlgorithmWorkspace({id}:{id:string}){
     setFeedback(response===null?"skipped":gradeQuestion(pending,response));
     dispatch({type:"pause"});
   }
-  useEffect(()=>{if(!playback.playing)return;if(blocked){dispatch({type:"pause"});return;}const timer=setTimeout(()=>dispatch({type:"tick"}),950/playback.speed);return()=>clearTimeout(timer);},[playback.playing,playback.speed,playback.index,trace,blocked]);
+  useEffect(()=>{
+    if(!playback.playing)return;
+    if(blocked){dispatch({type:"pause"});return;}
+    const timer=setTimeout(()=>{
+      // The reducer stops on the last step. Still write out its return value.
+      if(playback.index+1===last)setManualWrite(true);
+      dispatch({type:"tick"});
+    },duration/playback.speed);
+    return()=>clearTimeout(timer);
+  },[playback.playing,playback.speed,playback.index,last,blocked,duration]);
   function run(arrayText:string,paramText:string,selected:Approach=method){
+    setManualWrite(false);
     dispatch({type:"pause"});
     try{
       const parsed=parseLessonInput(id,arrayText);
@@ -84,6 +99,7 @@ export function AlgorithmWorkspace({id}:{id:string}){
     run(raw,parameter,selected);
   }
   function play(){
+    setManualWrite(false);
     if(playback.playing){dispatch({type:"pause"});return;}
     focusPlayback();
     if(step.terminal&&predictionMode)restart();
@@ -137,28 +153,30 @@ export function AlgorithmWorkspace({id}:{id:string}){
     </div>
     {predictionMode&&<div className="prediction-summary" aria-label="Session prediction summary"><span>Session <strong>{resolved.size}/{predictions.length}</strong> questions</span><span><strong>{sessionResults.correct}</strong> correct · {sessionResults.incorrect} incorrect · {sessionResults.skipped} skipped</span><span>{sessionResults.accuracy===null?"No scored answers":sessionResults.accuracy+"% accuracy"}</span></div>}
     <div className="execution-area">
-      <div ref={player} className="trace-studio" data-layout={layout} data-expanded={expanded} role={expanded?"dialog":"region"} aria-modal={expanded||undefined} aria-label={problem.name+" playback"}>
+      <div ref={player} className="trace-studio" data-layout={layout}
+        data-guided={!!step.work} data-writing={!blocked&&(manualWrite||playback.playing)}
+        style={{"--ink-time":inkTime+"ms"} as CSSProperties} data-expanded={expanded} role={expanded?"dialog":"region"} aria-modal={expanded||undefined} aria-label={problem.name+" playback"}>
       <LayoutTools layout={layout} choose={choose} button={button} expanded={expanded} toggle={toggle} title={method.title}/>
       <section className="panel playback-panel" aria-label="Execution playback">
         <div className="playback-top"><span className="small-count" aria-label={"Step "+(step.index+1)+" of "+trace.steps.length}>{step.index+1}<span>/{trace.steps.length}</span></span><span className="step-status"><span className={`release-dot ${step.terminal?"completed-dot":""}`}/>{dirty?"Input pending":step.terminal?"Completed":playback.playing?"Playing":"Paused"}<span className="text-muted-foreground font-normal"> · Step <strong className="text-foreground">{step.index+1}</strong> / {trace.steps.length}</span></span>
         <div className="playback-buttons">
           <Button variant="outline" size="icon" aria-label="Restart" title="Restart" onClick={restart} disabled={dirty}><RotateCcw size={17}/></Button>
-          <Button variant="outline" size="icon" aria-label="Previous step" title="Previous step" disabled={dirty||step.index===0||!!feedback} onClick={()=>dispatch({type:"previous"})}><SkipBack size={18}/></Button>
+          <Button variant="outline" size="icon" aria-label="Previous step" title="Previous step" disabled={dirty||step.index===0||!!feedback} onClick={()=>{setManualWrite(false);dispatch({type:"previous"});}}><SkipBack size={18}/></Button>
           <Button className="play-main" disabled={last===0||blocked} onClick={play}>{playback.playing?<><Pause size={18} fill="currentColor"/> Pause</>:<><Play size={18} fill="currentColor"/> {step.terminal?"Replay":"Play"}</>}</Button>
-          <Button variant="outline" size="icon" aria-label="Next step" title="Next step" disabled={step.index===last||blocked} onClick={()=>dispatch({type:"next"})}><SkipForward size={18}/></Button>
+          <Button variant="outline" size="icon" aria-label="Next step" title="Next step" disabled={step.index===last||blocked} onClick={nextStep}><SkipForward size={18}/></Button>
         </div>
         <div className="flex items-center gap-2"><label htmlFor="speed-select" className="text-sm text-muted-foreground">Speed</label><select aria-label="Speed" id="speed-select" className="speed-select" value={playback.speed} onChange={e=>dispatch({type:"speed",speed:Number(e.target.value)})}>{[0.5,1,1.5,2,3].map(v=><option key={v} value={v}>{v}×</option>)}</select></div></div>
-        <div className="timeline"><input aria-label="Execution step" type="range" min="0" max={last} value={step.index} onChange={e=>dispatch({type:"seek",index:Number(e.target.value)})} disabled={dirty||last===0||predictionMode}/></div>
+        <div className="timeline"><input aria-label="Execution step" type="range" min="0" max={last} value={step.index} onChange={e=>{setManualWrite(false);dispatch({type:"seek",index:Number(e.target.value)});}} disabled={dirty||last===0||predictionMode}/></div>
         <span className="trace-input">Input · {displayInput(id,trace.input.array)}{trace.input.parameter!==undefined?" · "+algorithm.parameterLabel+" "+trace.input.parameter:""}</span>
       </section>
       {visibleQuestion&&<div className="studio-question" data-collapsed={!!hideQuestion}>
        <button type="button" className="question-toggle" aria-expanded={!hideQuestion} onClick={()=>setCollapsedQuestion(hideQuestion?undefined:visibleQuestion.id)}>{hideQuestion?"Show prediction":"Inspect state"}</button>
-       <div hidden={!!hideQuestion}><PredictionCard key={visibleQuestion.id} question={visibleQuestion} feedback={feedback} onAnswer={answerPrediction} onContinue={()=>{setFeedback(null);dispatch({type:"next"});}}/></div>
+       <div hidden={!!hideQuestion}><PredictionCard key={visibleQuestion.id} question={visibleQuestion} feedback={feedback} onAnswer={answerPrediction} onContinue={()=>{setFeedback(null);nextStep();}}/></div>
       </div>}
       <div className="trace-deck">
        <CodePanel key={method.key} algorithm={algorithm} step={step} solution={method}/>
-       <Visualization id={algorithm.id} step={step}/>
-       <StatePanel step={step}/>
+       <Visualization trace={trace} step={step} source={source} language={language}/>
+       <StatePanel step={step} previous={trace.steps[step.index-1]}/>
        <section id="explanation" className="panel explanation-panel" aria-label="Step explanation">
         <div className="panel-heading"><span className="panel-title"><Lightbulb size={17}/> Step explanation</span><span className="pill">Step {step.index+1}</span></div>
         <div className="explanation-body" key={step.index}>
@@ -185,6 +203,6 @@ export function AlgorithmWorkspace({id}:{id:string}){
     <div className="workspace-footer"><Terminal size={16}/> Deterministic TypeScript trace · Source examples are read-only references · Rules-based learning feedback</div>
   </div>;
 }
-function StatePanel({step}:{step:TraceStep}){
-  return <section className="panel state-panel" aria-label="Current state"><div className="panel-heading"><span className="panel-title"><Braces size={18}/> Current state</span><span className="text-xs text-muted-foreground">Variables &amp; counters</span></div><div className="state-grid">{Object.entries(step.variables).map(([key,value])=><div className="state-cell" key={key}><span>{key}</span><strong className={value===null?"unset":""}>{value===null?"—":String(value)}</strong></div>)}</div></section>;
+function StatePanel({step,previous}:{step:TraceStep;previous?:TraceStep}){
+  return <section className="panel state-panel" aria-label="Current state"><div className="panel-heading"><span className="panel-title"><Braces size={18}/> Current state</span><span className="text-xs text-muted-foreground">Variables &amp; counters</span></div><div className="state-grid">{Object.entries(step.variables).map(([key,value])=><div className="state-cell" key={key}><span>{key}</span><strong key={String(value)} className={value===null?"unset":previous&&previous.variables[key]!==value?"state-update":""}>{value===null?"—":String(value)}</strong></div>)}</div></section>;
 }

@@ -4,7 +4,7 @@
 
 AlgoLens helps students learn data structures and algorithms by predicting the next step, watching variables change and finding inputs that expose bugs. Students can then write and test their own solutions in **Java, Python, C++ and JavaScript**.
 
-[Open AlgoLens](https://algolens-dsa-lab.majorcoil32.chatgpt.site/) · [View the four-page walkthrough](docs/AlgoLens-Walkthrough.pdf) · [Try Binary Search](https://algolens-dsa-lab.majorcoil32.chatgpt.site/algorithms/binary-search/)
+[Open AlgoLens](https://algolens-sand.vercel.app/) · [View the four-page walkthrough](docs/AlgoLens-Walkthrough.pdf) · [Try Binary Search](https://algolens-sand.vercel.app/algorithms/binary-search/)
 
 The live app requires a Gmail address and a separate AlgoLens password. You can read the walkthrough without an AlgoLens account.
 
@@ -17,7 +17,7 @@ Search for `3` in `[1, 3]`. The first midpoint is index `0`. Its value is `1`, s
 | `low = mid + 1` | Indices 1 through 1 | The next comparison finds 3 at index 1. |
 | `low = mid` | Indices 0 through 1 | The search repeats the same interval. |
 
-Try it in [What-If Lab](https://algolens-dsa-lab.majorcoil32.chatgpt.site/what-if/). Select **Binary Search**, choose **Keep midpoint (low = mid)** and load the example. Compare the executions and jump to the first difference at step 7. Then open [Debug](https://algolens-dsa-lab.majorcoil32.chatgpt.site/debug/) and select **Find counterexample** for the same change. Even one element can expose the bug.
+Try it in [What-If Lab](https://algolens-sand.vercel.app/what-if/). Select **Binary Search**, choose **Keep midpoint (low = mid)** and load the example. Compare the executions and jump to the first difference at step 7. Then open [Debug](https://algolens-sand.vercel.app/debug/) and select **Find counterexample** for the same change. Even one element can expose the bug.
 
 The lesson is simple. Every unsuccessful comparison must shrink the remaining search interval.
 
@@ -25,11 +25,11 @@ The lesson is simple. Every unsuccessful comparison must shrink the remaining se
 
 | Area | Learning activity |
 | --- | --- |
-| [Learn](https://algolens-dsa-lab.majorcoil32.chatgpt.site/algorithms/) | Explore 80 problems across 16 topics and compare 173 approaches. Follow the highlighted line, diagram, variables and explanation as one step. |
+| [Learn](https://algolens-sand.vercel.app/algorithms/) | Explore 80 problems across 16 topics and compare 173 approaches. Follow the highlighted line, diagram, variables and explanation as one step. |
 | Prediction mode | Commit to the next pointer, decision or sum before seeing the answer. Rewind to check the reasoning. |
 | Debug and What-If Lab | Compare a reference algorithm with a supported change. Investigate the first difference and look for a small failing input. |
-| [Practice](https://algolens-dsa-lab.majorcoil32.chatgpt.site/problems/) | Complete a starter method, run examples or custom cases, and submit against the full problem test set. |
-| [Playground](https://algolens-dsa-lab.majorcoil32.chatgpt.site/playground/) | Run a complete console program with standard input and inspect output or errors. |
+| [Practice](https://algolens-sand.vercel.app/problems/) | Complete a starter method, run examples or custom cases, and submit against the full problem test set. |
+| [Playground](https://algolens-sand.vercel.app/playground/) | Run a complete console program with standard input and inspect output or errors. |
 | Challenges, Mastery and Progress | Justify an approach, answer questions without hints and revisit concepts behind repeated mistakes. |
 
 ## What testing changed

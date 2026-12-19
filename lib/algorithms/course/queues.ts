@@ -1,3 +1,4 @@
+import {calculate,check,showBuffer,rowOf} from "../working.ts";
 import {lesson,solution,method,fn,stmt,assign,branch,ret,times,close,loop,sample,sequence,fault,length,buffer,either,fixed} from "./kit.ts";
 
 const recent=lesson({
@@ -10,21 +11,48 @@ const recent=lesson({
  "O(n)","Each call arrives once and can leave the queue only once, even if many expire together.","O(1)","The original timestamps act as a queue. Two indices are enough beyond the required output.",
  [fn("recent","int[]"),length,buffer("out","out","n"),assign("init","front","0"),times("loop","i","0","n"),loop("check","a[front] < a[i] - 3000"),stmt("drop","front += 1"),close("endCheck"),stmt("answer","out[i] = i - front + 1"),close("endLoop"),ret("out"),close()],
  (a,_,bug,step,done)=>{
-  const out:number[]=[];let front=0;
-  step("init","Start at the oldest call","Timestamps arrive in increasing order.",{front});
+  const out:number[]=[],show=showBuffer(a,"out",out);
+  let front=0;
+  step("out","Reserve one slot per call","Keep a separate count for each arrival.",{n:a.length},
+    {work:show(calculate("out = "+a.length+" slots"),{allocate:true})});
+  step("init","Start at the oldest call","Timestamps arrive in increasing order.",{front},{work:show(calculate("front = 0"))});
   a.forEach((t,i)=>{
    const cutoff=t-3000,view=()=>({structure:sequence("Active calls",a.slice(front,i+1),"queue"),at:{front,i}});
-   step("check","Receive a call at "+t,"Calls before "+cutoff+" have expired.",{i,front,cutoff},view());
-   while(bug?a[front]<=cutoff:a[front]<cutoff){front++;step("drop","Remove the oldest call","Only the front can expire before all its successors.",{i,front,cutoff},view());}
-   out.push(i-front+1);step("answer","Record the queue length","Include both the first valid call and this arrival.",{i,front,count:out[i]},{...view(),question:["How many recent calls are active?",out[i]]});
-  });done(out,"Each count includes the current timestamp.",{front},{structure:sequence("Request counts",out)});
+   for(;;){
+    const expired=bug?a[front]<=cutoff:a[front]<cutoff;
+    step("check","Has the oldest call expired?",t+" − 3000 = "+cutoff+". Earlier calls have expired.",{i,front,cutoff},
+     {...view(),work:show(check("while",a[front]+(bug?" ≤ ":" < ")+cutoff,expired,"Drop oldest","Count calls"),{read:[front,i]})});
+    if(!expired)break;
+    front++;
+    step("drop","Remove the oldest call","The new front is the next call to check.",{i,front,cutoff},
+     {...view(),work:show(calculate((front-1)+" + 1","front = "+front),{read:[front]})});
+   }
+   out.push(i-front+1);
+   step("answer","Record the queue length","Include both the first valid call and this arrival.",{i,front,count:out[i]},
+    {...view(),work:show(calculate(i+" − "+front+" + 1","out["+i+"] = "+out[i]),{read:[front,i],writeBuffer:i}),
+     question:["How many recent calls are active?",out[i]]});
+  });
+  done(out,"Each count includes the current timestamp.",{front},{structure:sequence("Request counts",out),work:show(calculate("return out"))});
  }),
  method("Brute force","Recheck arrival history","Count all timestamps in range from the beginning each time.","O(n²)","The scans inspect 1 + 2 + … + n calls.","O(1)","Only indices are needed beyond the output array.",
  [fn("history","int[]"),length,buffer("out","out","n"),times("outer","i","0","n"),times("inner","j","0","i + 1"),branch("valid","a[j] >= a[i] - 3000"),stmt("add","out[i] += 1"),close("endTest"),close("endInner"),close("endOuter"),ret("out"),close()],
  (a,_,step,done)=>{
-  const out=a.map(()=>0);step("out","Reserve one count per arrival","Each query starts at index zero.",{n:a.length});
-  a.forEach((t,i)=>{for(let j=0;j<=i;j++){const valid=a[j]>=t-3000;if(valid)out[i]++;step(valid?"add":"valid","Check time "+a[j],"The oldest allowed value is "+(t-3000)+".",{i,j,count:out[i]},{at:{i,j}});}});
-  done(out,"Every earlier call was checked separately.",{n:a.length});
+  const out=a.map(()=>0),show=showBuffer(a,"out",out);
+  step("out","Reserve one count per arrival","Each query starts at index zero.",{n:a.length},
+   {work:show(calculate("out = "+a.length+" slots"),{allocate:true})});
+  a.forEach((t,i)=>{
+   for(let j=0;j<=i;j++){
+    const valid=a[j]>=t-3000;
+    step("valid","Check time "+a[j],"The oldest allowed value is "+(t-3000)+".",{i,j,count:out[i]},
+     {at:{i,j},work:show(check("if",a[j]+" ≥ "+(t-3000),valid,"Count call","Skip call"),{read:[j]})});
+    if(valid){
+     out[i]++;
+     step("add","Include this call","Its timestamp is within the last three seconds.",{i,j,count:out[i]},
+       {at:{i,j},work:show(calculate((out[i]-1)+" + 1","out["+i+"] = "+out[i]),{read:[j],writeBuffer:i})});
+    }
+   }
+  });
+  done(out,"Every earlier call was checked separately.",{n:a.length},{work:show(calculate("return out"))});
  }));
 
 const ticket=lesson({
@@ -47,12 +75,26 @@ const ticket=lesson({
  [fn("simulate","int","int[] a, int k"),length,buffer("copy","left","n"),buffer("allocate","q","n"),times("setup","i","0","n"),stmt("value","left[i] = a[i]"),stmt("enqueue","q[i] = i"),close("endSetup"),
  assign("head","front","0"),assign("tail","back","0"),assign("init","seconds","0"),loop("loop","left[k] > 0"),assign("first","p","q[front]"),stmt("advance","front = (front + 1) % n"),stmt("buy","left[p] -= 1"),stmt("tick","seconds += 1"),branch("more","left[p] > 0"),stmt("return","q[back] = p"),stmt("move","back = (back + 1) % n"),close("endTest"),close("endLoop"),ret("seconds"),close()],
  (a,k,step,done)=>{
-  const q=a.map((_,i)=>i),left=[...a];let seconds=0;
-  const view=()=>({structure:sequence("Queue · person / tickets left",q.map(i=>i+" / "+left[i]),"queue")});
-  step("init","Line up the buyers","The front person buys first.",{k,seconds},view());
+  const q:number[]=[],left:number[]=[];let seconds=0;
+  const tickets=(write?:number)=>rowOf("left",left,{size:a.length,write});
+  const view=(write?:number)=>({buffers:[tickets(write)],structure:sequence("Queue · person indices",q,"queue")});
+  step("copy","Allocate the remaining tickets","Each slot belongs to one person.",{n:a.length},{buffers:[{...tickets(),allocate:true}]});
+  step("allocate","Create an empty queue","People join in input order.",{n:a.length},view());
+  a.forEach((x,i)=>{
+   left.push(x);
+   step("value","Copy "+x+" tickets","Store this person's remaining purchases.",{i},{...view(i),at:{i}});
+   q.push(i);
+   step("enqueue","Enqueue person "+i,"The queue holds person indices.",{i,size:q.length},{...view(),at:{i}});
+  });
+  step("init","Start the clock","The front person buys first.",{k,seconds},view());
   while(left[k]){
-   const p=q.shift()!;left[p]--;seconds++;
-   step("tick","Sell a ticket to person "+p,"One purchase consumes one second.",{k,p,seconds,remaining:left[p]},{...view(),at:{p},question:either("Will this person return to the line?",left[p]>0)});
+   const p=q.shift()!;
+   step("first","Serve person "+p,"Read the front index and take that person out of the waiting line.",{p,k,seconds},{...view(),at:{p}});
+   left[p]--;
+   step("buy","Sell one ticket","Only this person's remaining count changes.",{p,k,remaining:left[p]},{...view(p),at:{p}});
+   seconds++;
+   step("tick","Advance the clock","One purchase consumes one second.",{k,p,seconds,remaining:left[p]},{...view(),at:{p},question:either("Will this person return to the line?",left[p]>0)});
+   step("more","Are any tickets left?",left[p]?"Wait for another turn.":"This person is finished.",{p,k,remaining:left[p]},view());
    if(left[p]){q.push(p);step("return","Rejoin at the back","Everyone already waiting gets a turn first.",{p,k,seconds},view());}
   }done(seconds,"Person "+k+" just finished.",{k,seconds},view());
  }));

@@ -109,6 +109,7 @@ const minimum=lesson({
  method("Baseline","Stack of indices","Store each unmatched opening and remove it when a closing appears.","O(n)","Each position enters or leaves the stack at most once.","O(n)","With only openings, every position is stored.",
  [fn("needed","int","String s"),stringLength,stmt("init","Deque<Integer> st = new ArrayDeque<>()","st = []","vector<int> st","const st = []"),assign("count","missing","0"),times("scan","i","0","n"),open,stmt("push","st.push(i)","st.append(i)","st.push_back(i)","st.push(i)"),stmt("again","continue"),close("endOpen"),branch("can","!st.isEmpty()","st","!st.empty()","st.length > 0"),stmt("pop","st.pop()","st.pop()","st.pop_back()","st.pop()"),stmt("skip","continue"),close("endCan"),stmt("need","missing += 1"),close("endScan"),ret("missing + st.size()","done","missing + len(st)","missing + (int)st.size()","missing + st.length"),close()],
  (a,_,step,done)=>{const st:number[]=[];let missing=0;const view=()=>({structure:sequence("Opening positions",st,"stack")});
+  step("init","Create the stack","No opening positions have been saved yet.",{size:0},view());
   step("count","Start with no missing partners","The stack contains pending opening positions.",{missing},view());
   a.forEach((c,i)=>{const id=c===40?"push":st.length?"pop":"need";if(c===40)st.push(i);else if(st.length)st.pop();else missing++;step(id,"Process bracket "+i,"Match a closing with the most recent available opening.",{i,missing},{...view(),at:{i}});});
   done(missing+st.length,"Every unmatched position needs a partner.",{missing},view());

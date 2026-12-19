@@ -1,3 +1,4 @@
+import {calculate,check,showBuffer} from "../working.ts";
 import {method,mutable,stmt,branch,assign,times,ret,close,buffer,length,loop,totals,swap} from "./kit.ts";
 
 export function simpleSort(kind:"bubble"|"selection"|"insertion"){
@@ -40,25 +41,40 @@ export const makeMerge=(descending=false)=>method("Optimal time","Bottom-up merg
  (a,_,step,done)=>{
   const n=a.length,temp=Array<number>(n).fill(0);
   let width=1;
-  step("init","Allocate one merge buffer","Each single value is already a sorted run.",{n,width});
+  const show=showBuffer(a,"temp",temp);
+  step("init","Allocate one merge buffer","Each single value is already a sorted run.",{n,width},
+    {work:show(calculate("temp = "+n+" slots"),{allocate:true})});
   while(width<n){
    for(let lo=0;lo<n;lo+=2*width){
     const mid=Math.min(lo+width,n),hi=Math.min(lo+2*width,n);
     let l=lo,r=mid;
     const view=(end:number)=>totals("Merged values for this pair",temp.slice(lo,end));
-    step("hi","Merge from "+lo+" through "+(hi-1),"The second run starts at "+mid+". Either run may finish first.",{lo,mid,hi,width},{mark:[lo,...(mid<hi?[mid]:[])]});
+    step("hi","Merge from "+lo+" through "+(hi-1),"The second run starts at "+mid+". Either run may finish first.",{lo,mid,hi,width},{mark:[lo,...(mid<hi?[mid]:[])],
+     work:show(calculate("mid = "+mid,"hi = "+hi),{read:[lo,...(mid<hi?[mid]:[])]})});
     for(let p=lo;p<hi;p++){
      const left=r===hi||(l<mid&&(descending?a[l]>=a[r]:a[l]<=a[r])),chosen=left?l:r;
-     step("test","Choose the next value",descending?"The changed comparison favors the larger front.":"Use the smaller available front. Take the left one on a tie.",{width,l,r,p},{...view(p),mark:[...(l<mid?[l]:[]),...(r<hi?[r]:[])],kind:"compare",question:["Which value enters the buffer next?",a[chosen]]});
+     const read=[...(l<mid?[l]:[]),...(r<hi?[r]:[])];
+     // Show only the decisive clause. Short-circuiting avoids reading beyond either run.
+     const test=r===hi?r+" == "+hi:l===mid?l+" < "+mid:a[l]+(descending?" ≥ ":" ≤ ")+a[r];
+     const why=r===hi?"The right side is empty. Take the next left value.":
+       l===mid?"The left side is empty. Take the next right value.":
+       descending?"The changed comparison favors the larger front.":"Use the smaller front. Take the left one on a tie.";
+     step("test","Choose the next value",why,{width,l,r,p},{...view(p),mark:read,kind:"compare",
+       work:show(check("if",test,left,"Take left","Take right"),{read}),question:["Which value enters the buffer next?",a[chosen]]});
      temp[p]=a[chosen];
-     step(left?"takeL":"takeR","Copy "+temp[p]+" from the "+(left?"left":"right"),"The buffer stays in order.",{width,l,r,p},{...view(p+1),at:{chosen}});
+     step(left?"takeL":"takeR","Copy "+temp[p]+" from the "+(left?"left":"right"),"The buffer stays in order.",{width,l,r,p},{...view(p+1),at:{chosen},
+       work:show(calculate("a["+chosen+"]","temp["+p+"] = "+temp[p]),{read:[chosen],writeBuffer:p})});
      if(left)l++;else r++;
     }
-    for(let p=lo;p<hi;p++){a[p]=temp[p];step("save","Write index "+p,"The buffered value can safely replace its original slot.",{width,p,lo,hi},{...view(hi),at:{p}});}
+    for(let p=lo;p<hi;p++){
+     a[p]=temp[p];
+     step("save","Write index "+p,"The buffered value can safely replace its original slot.",{width,p,lo,hi},
+      {...view(hi),at:{p},work:show(calculate("temp["+p+"]","a["+p+"] = "+a[p]),{readBuffer:[p],write:p})});
+    }
    }
-   width*=2;step("double","Double the run width","Each new run combines two runs from the previous round.",{width,n});
+   width*=2;step("double","Double the run width","Each new run combines two runs from the previous round.",{width,n},{work:show(calculate(width/2+" × 2","width = "+width))});
   }
-  done(a,"One complete sorted run remains.",{n,width},{range:n?{start:0,end:n-1,kind:"sorted"}:undefined});
+  done(a,"One complete sorted run remains.",{n,width},{work:show(calculate("return a")),range:n?{start:0,end:n-1,kind:"sorted"}:undefined});
  });
 
 export const merge=makeMerge();

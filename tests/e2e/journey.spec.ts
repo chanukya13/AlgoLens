@@ -62,7 +62,7 @@ test("input edits lock stale playback and algorithm preference survives refresh"
  await page.getByLabel("Array (comma-separated)").fill("5, 2, x");
  await expect(page.getByRole("button",{name:"Next step"})).toBeDisabled();
  await page.getByRole("button",{name:"Run trace"}).click();
- await expect(page.getByRole("alert")).toContainText("comma-separated integers");
+ await expect(page.locator('#input-error[role="alert"]')).toContainText("comma-separated integers");
  await page.getByLabel("Array (comma-separated)").fill("4, 1, 3");
  await page.getByRole("button",{name:"Run trace"}).click();
  await page.getByLabel("Execution step").press("End");
@@ -98,7 +98,7 @@ test("find a linked-list problem and check the output before playback",async({pa
  await page.goto("/algorithms/");
  await page.getByRole("searchbox",{name:"Search topics or problems"}).fill("linked list");
  await expect(page.locator(".problem-row")).toHaveCount(5);
- await page.getByRole("link",{name:/Reverse a Linked List/}).click();
+ await page.locator("a.problem-row").filter({hasText:"Reverse a Linked List"}).click();
  await expect(page.getByRole("heading",{name:"Reverse a Linked List"})).toBeVisible();
  await expect(page.locator(".problem-brief h2")).toHaveText(["Problem description","Constraints","Input","Expected output"]);
  const expected=page.locator(".expected output");
@@ -120,7 +120,7 @@ test("matrix inputs, bit positions and tree traversal retain structured visuals"
  await expect(page.locator(".matrix-view td")).toHaveCount(6);
  await page.getByLabel("Columns").fill("4");
  await page.getByRole("button",{name:"Run trace"}).click();
- await expect(page.getByRole("alert")).toContainText("column count");
+ await expect(page.locator('#input-error[role="alert"]')).toContainText("column count");
  await page.goto("/algorithms/test-bit/");
  await expect(page.locator(".bit-grid [data-hot=true] small")).toHaveText("2");
  await page.goto("/algorithms/tree-inorder/");

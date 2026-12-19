@@ -1,4 +1,4 @@
-import {method,fn,stmt,branch,assign,times,ret,close,buffer,length,loop,totals,row} from "./kit.ts";
+import {method,fn,stmt,branch,assign,times,ret,close,buffer,length,loop,totals,row,sequence} from "./kit.ts";
 
 export function gridScan(byRow:boolean){
  const axis=byRow?"row":"column";
@@ -53,8 +53,11 @@ export function treeStack(order:"preorder"|"inorder"|"postorder"){
  stmt("visit","out.add(a[-i - 1])","out.append(a[-i - 1])","out.push_back(a[-i - 1])","out.push(a[-i - 1])"),stmt("next","continue"),close("markerEnd"),
  ...schedule.map(([id,expr])=>push(id,expr)),close("loopEnd"),ret("out"),close()],
  (a,_,step,done)=>{
-  const stack=[0],visited:number[]=[],out:number[]=[];
-  const view=()=>({tree:visited,...totals("Visit order",out)});
+  const stack:number[]=[],visited:number[]=[],out:number[]=[];
+  const view=()=>({tree:visited,structure:{...sequence("Pending actions",stack,"stack")!,output:[...out]}});
+  step("out","Create the visit order","Append a value only when visiting the node.",{visited:0},{tree:[],...totals("Visit order",out)});
+  step("init","Create the stack","The next action will come from the top.",{pending:0},view());
+  stack.push(0);
   const state=(i:number)=>({i,pending:stack.length,top:stack.at(-1)??null});
   step("start","Schedule the root","Index 0 is the root if the tree is nonempty.",{top:0},view());
   while(stack.length){

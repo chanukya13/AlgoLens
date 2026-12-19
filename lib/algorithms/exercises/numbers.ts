@@ -1,3 +1,5 @@
+import { calculate, check } from "../working.ts";
+import { tracePrime } from "../prime.ts";
 import {exercise,fn,stmt,assign,ret,branch,loop,close,sample,sequence,fault} from "./kit.ts";
 function bit(toggle:boolean){
  return exercise({
@@ -59,34 +61,29 @@ function euclid(multiple:boolean){
  bug:multiple?{label:"Forget to divide by the GCD",line:"done",change:s=>s.replace(/a\[0\] \/\/? x/,"a[0]"),explanation:"Shared factors are counted twice in a plain product. Divide by the GCD first."}:fault("Return the last remainder","done","return x","return y","The final remainder y is zero. The last nonzero divisor is x.")
  },(a,_,bug,emit,done)=>{
   let [x,y]=a;const rem:number[]=[];const view=()=>sequence("Remainders",rem);
-  emit("init","Start with "+x+" and "+y,"Use the pair as dividend and divisor.",{x,y},{structure:view()});
-  while(y!==0){
-   const r=x%y;rem.push(r);emit("remainder",x+" mod "+y+" = "+r,"Any number dividing both inputs also divides this remainder.",{x,y,r},{structure:view(),question:["What is the next remainder?",r]});
-   [x,y]=[y,r];emit("move","Use the smaller pair",y?"The remainder becomes the next divisor.":"Zero remainder ends the search.",{x,y},{structure:view()});
+  emit("init","Start with "+x+" and "+y,"Use the pair as dividend and divisor.",{x,y},
+    {structure:view(),work:calculate(`x = ${x}, y = ${y}`,undefined,"Check the divisor")});
+  for(;;){
+   emit("loop","Can we divide by y?",y?"The divisor is nonzero. Find the remainder.":"Division by zero is undefined. The last nonzero divisor is the GCD.",{x,y},
+    {structure:view(),work:check("while",`${y} != 0`,y!==0,"Find remainder",multiple?"Find the LCM":"Return x")});
+   if(y===0)break;
+   const r=x%y;rem.push(r);emit("remainder",x+" mod "+y+" = "+r,"Any number dividing both inputs also divides this remainder.",{x,y,r},{structure:view(),work:calculate(`${x} % ${y}`,`r = ${r}`,"Update x and y"),question:["What is the next remainder?",r]});
+   [x,y]=[y,r];emit("move","Use the smaller pair",y?"The remainder becomes the next divisor.":"Zero remainder ends the search.",{x,y},{structure:view(),work:calculate(`x = ${x}, y = ${y}`,undefined,"Back to while",true)});
   }
   const answer=multiple?(a[0]/(bug?1:x))*a[1]:bug?y:x;
-  done(answer,multiple?"Divide "+a[0]+" by "+x+" before multiplying by "+a[1]+".":"The last nonzero divisor is "+x+".",{x,y},{structure:view()});
+  done(answer,multiple?"Divide "+a[0]+" by "+x+" before multiplying by "+a[1]+".":"The last nonzero divisor is "+x+".",{x,y},
+    {structure:view(),work:calculate(multiple?`(${a[0]} ÷ ${bug?1:x}) × ${a[1]}`:bug?"return y":"return x",String(answer))});
  });
 }
 const prime=exercise({
  id:"is-prime",name:"Check for a Prime Number",description:"Decide whether n is prime. A prime number is an integer greater than 1 with exactly two positive divisors, 1 and itself.",
  constraints:["Enter a single integer from 0 to 1,000,000.","Both 0 and 1 are nonprime."],returns:"true if n is prime, otherwise false.",
- presets:[sample("Prime",[29]),sample("Perfect square",[49]),sample("Smallest prime",[2]),sample("One",[1])],
+ presets:[sample("Prime",[29]),sample("Perfect square",[49]),sample("Even",[22]),sample("Smallest prime",[2]),sample("One",[1])],
  intuition:"If n has a factor larger than its square root, the paired factor must be smaller.",concept:"divisibility",
  time:"O(√n)",space:"O(1)",complexityNote:"At most floor(√n) − 1 candidate divisors need to be checked for n ≥ 2. A single trial divisor is stored.",
  technique:"Test divisors from 2 through the square root, inclusive.",alternatives:["Check divisibility by 1 only.","Exclude the square root for perfect squares."],
  rows:[fn("isPrime","boolean","int n"),branch("small","n < 2"),ret("false","reject","False"),close("ifEnd"),
  assign("init","d","2"),loop("loop","d * d <= n"),branch("test","n % d == 0"),ret("false","composite","False"),close("testEnd"),stmt("next","d += 1"),close("loopEnd"),ret("true","done","True"),close()],
  bug:fault("Skip the square root","loop"," <= "," < ","A perfect square can have its only nontrivial factor exactly at the square root. Include that endpoint.")
-},([n],_,bug,emit,done)=>{
- emit("small","Check the lower bound","A prime must be greater than 1.",{n});
- if(n<2)return done("false","Numbers below 2 cannot have exactly two positive divisors.",{n},{},"reject");
- let d=2;emit("init","Begin with divisor 2","Every positive integer is divisible by 1. Start at the next integer.",{n,d});
- while(bug?d*d<n:d*d<=n){
-  const remainder=n%d;emit("test","Try divisor "+d,n+" mod "+d+" = "+remainder+". "+(remainder?"Try the next divisor.":"A factor has been found."),{n,d,remainder},{question:["What remainder will division by "+d+" give?",remainder]});
-  if(!remainder)return done("false",d+" is a nontrivial divisor of "+n+".",{n,d},{},"composite");
-  d++;emit("next","Advance to "+d,"Smaller candidates have all been ruled out.",{n,d});
- }
- done("true","No factor was found through the square root.",{n,d});
-});
+},([n],_,bug,emit,done)=>tracePrime(n,bug?"strict-square":"square",emit,done));
 export const numbers=[bit(false),bit(true),bits,euclid(false),euclid(true),prime];

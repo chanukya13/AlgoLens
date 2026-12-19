@@ -1,3 +1,9 @@
+import type { TraceStep } from "./algorithms/types.ts";
+
+export function stepDuration(step:TraceStep|null){
+  return step?.work ? (step.work.decision ? 2900 : 2400) : 2100;
+}
+
 export interface PlaybackState { readonly index:number; readonly length:number; readonly playing:boolean; readonly speed:number; }
 export type PlaybackAction = {type:"next"|"previous"|"tick"|"play"|"pause"|"restart"} | {type:"reset";length:number} | {type:"seek";index:number} | {type:"speed";speed:number};
 export function createPlayback(length:number):PlaybackState {return {index:0,length:Math.max(1,length),playing:false,speed:1};}

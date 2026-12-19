@@ -43,7 +43,8 @@ const greater=exercise({
  bug:fault("Accept an equal value","compare"," < "," <= ","Equality cannot resolve a strictly greater search. Leave equal values on the stack.")
 },(a,_,bug,emit,done)=>{
  const s:number[]=[],out=a.map(()=>-1);const frame=()=>({...sequence("Waiting indices",s,"stack")!,output:[...out]});
- emit("init","Fill the answers with −1","Unresolved positions keep this value unless a larger element appears.",{n:a.length},{structure:frame()});
+ emit("init","Fill the answers with −1","Unresolved positions keep this value unless a larger element appears.",{n:a.length},{structure:sequence("Next greater values",out)});
+ emit("stack","Create the stack","Wait for a greater value before resolving each index.",{size:0},{structure:frame()});
  for(let i=0;i<a.length;i++){
   while(s.length){
    const j=s.at(-1)!,resolve=bug?a[j]<=a[i]:a[j]<a[i];
@@ -77,8 +78,12 @@ function queue(remove:boolean){
  ...remove?[stmt("remove","q.removeFirst()","q.popleft()","q.pop_front()","q.shift()"),close("roundEnd"),ret("q.getFirst()","done","q[0]","q.front()","q[0]")]:[ret("q.stream().mapToInt(Integer::intValue).toArray()","done","list(q)","vector<int>(q.begin(), q.end())","q")],close()],
  bug:remove?fault("Count one extra person","loop","k - 1","k","The kth person should be removed. Only k − 1 people go to the back first."):fault("Rotate once too often","loop","k","k + 1","The loop must perform precisely k rotations, including zero when k is zero.")
  },(a,k,bug,emit,done)=>{
-  const q=[...a],frame=()=>sequence("Queue · front on the left",q,"queue");let moves=0;
-  emit("init","Line up the values","The first item in the input is at the front.",{k,size:q.length,moves},{structure:frame()});
+  const q:number[]=[],frame=()=>sequence("Queue · front on the left",q,"queue");let moves=0;
+  emit("init","Create the queue","Start empty. Read the input from left to right.",{k,size:0,moves},{structure:frame()});
+  a.forEach((x,i)=>{
+   q.push(x);
+   emit("init","Enqueue "+x,"Append to the rear. Earlier entries remain ahead of this one.",{k,i,size:q.length,moves},{at:{i},structure:frame()});
+  });
   if(!q.length)return done([],"An empty queue has no item to move.",{k,size:0},{structure:frame()},"emptyReturn");
   while(remove?q.length>1:true){
    for(let i=0;i<k-Number(remove)+Number(bug);i++){

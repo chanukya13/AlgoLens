@@ -1,3 +1,4 @@
+import { calculate, check, operand, rowOf, withRows, type Working } from "./working.ts";
 import {textProblems} from "./topics.ts";
 import type { AlgorithmDefinition, CodeLine, FoundationId, Trace, TraceStep, Value } from "./types.ts";
 import { assertArray, assertInteger, codeLines, traceBuilder, parseArray as parseIntegerInput } from "./trace.ts";
@@ -119,15 +120,33 @@ export function runFoundation(id:FoundationId,input:readonly number[],parameter?
  if(id==="string"&&input.some(n=>n<32||n>126))throw new Error("Use printable ASCII characters.");
  if(id==="two-pointers"){assertInteger(parameter,"Target sum");if(input.some((x,i)=>i>0&&x<input[i-1]))throw new Error("Two Pointers requires a sorted (nondecreasing) array.");}
  const lesson=foundationLesson(id)!;const a=[...input],b=traceBuilder(id,a,parameter);
+ let work:Working|undefined;
  let variables:Record<string,Value>={},structure:TraceStep["structure"]|undefined;
- const add=(lineId:string,action:string,reasoning:string,indices:number[]=[],pointers:TraceStep["pointers"]=[],prediction?:TraceStep["prediction"],result?:TraceStep["result"])=>b.add({lineId,array:a,variables,pointers,highlights:indices.length?[{indices,kind:"compare"}]:[],ranges:[],structure:structure?{...structure,items:structure.items.map(x=>({...x}))}:undefined,action,reasoning,invariant:mutated?"Reference invariant: "+lesson.intuition:lesson.intuition,prediction,terminal:!!result,result});
+ const add=(lineId:string,action:string,reasoning:string,indices:number[]=[],pointers:TraceStep["pointers"]=[],prediction?:TraceStep["prediction"],result?:TraceStep["result"])=>b.add({lineId,array:a,work,variables,pointers,highlights:indices.length?[{indices,kind:"compare"}]:[],ranges:[],structure:structure?{...structure,items:structure.items.map(x=>({...x}))}:undefined,action,reasoning,invariant:mutated?"Reference invariant: "+lesson.intuition:lesson.intuition,prediction,terminal:!!result,result});
  const end=(line:string,label:string,value:number|string|readonly number[],detail:string)=>add(line,label,detail,[],[],undefined,{kind:"completed",label,value,detail});
  const predict=(prompt:string,answer:number)=>({prompt,answer,concept:lesson.concept});
  const ptr=(name:string,index:number,tone:"teal"|"amber"|"blue"|"purple"="teal")=>({name,index,tone});
  const cells=(label:string,kind:NonNullable<TraceStep["structure"]>["kind"],items:readonly (number|string)[],tags?:readonly string[])=>({label,kind,items:items.map((value,i)=>({label:tags?.[i]??String(i),value}))});
  if(id==="array"){
-  let sum=0;variables={sum,i:null};add("init","Initialize total","Zero is the additive identity.");
-  for(let i=0;i<a.length;i++){variables={sum,i,value:a[i]};add("loop","Visit index "+i,"An array index gives direct access to its value.",[i],[ptr("i",i)]);sum+=mutated?-a[i]:a[i];variables={sum,i,value:a[i]};add("add","Update running total",mutated?"This variant subtracts the value.":"Add the current element to the previous total.",[i],[ptr("i",i)],predict("What will the running total become?",sum));}
+  let sum=0;
+  variables={sum,i:null};
+  work=withRows(calculate("sum = 0"),rowOf("a",a));
+  add("init","Start at zero","We have not read any values yet.");
+  for(let i=0;;i++){
+   const inside=i<a.length;
+   variables={sum,i,...(inside?{value:a[i]}:{})};
+   const row=rowOf("a",a,{read:inside?[i]:[]});
+   work=withRows(check("for",`${i} < ${a.length}`,inside,"Read a[i]","Return sum"),row);
+   add("loop",inside?"Visit index "+i:"Stop at the end",inside?"The index is inside the array. Read the highlighted value.":"There is no element at this index. Leave the loop.",inside?[i]:[],inside?[ptr("i",i)]:[]);
+   if(!inside)break;
+   const before=sum;
+   sum+=mutated?-a[i]:a[i];
+   variables={sum,i,value:a[i]};
+   work=withRows(calculate(`${before} ${mutated?"−":"+"} ${operand(a[i])}`,`sum = ${sum}`),row);
+   add("add","Update the running total",mutated?"This variant subtracts the value.":"Add the highlighted value, then advance to the next index.",[i],[ptr("i",i)],predict("What will the running total become?",sum));
+  }
+  variables={sum};
+  work=withRows(calculate(`return ${sum}`),rowOf("a",a));
   end("done","Array sum",sum,mutated?"Each value was subtracted instead of added.":"Each element has been visited exactly once.");
  }else if(id==="string"||id==="two-pointers"){
   let l=0,r=a.length-1,comparisons=0;const string=id==="string";
@@ -147,14 +166,36 @@ export function runFoundation(id:FoundationId,input:readonly number[],parameter?
   for(let i=0;i<a.length;i++){const x=a[i],old=count.get(x)??0;variables={distinct:count.size,x,count:old};add("loop","Look up "+x,"Absent keys start at zero.",[i],[ptr("i",i)]);const next=old+(mutated?2:1);count.set(x,next);show();variables={distinct:count.size,x,count:next};add("add","Update frequency",old+" becomes "+next+".",[i],[ptr("i",i)],predict("What will the count of "+x+" become?",next));}
   end("done","Frequency table",JSON.stringify(Object.fromEntries(count)),mutated?"Every occurrence was counted twice.":"Each key records its observed count.");
  }else if(id==="prefix-sum"){
-  const prefix=[0];variables={i:null,prefix:0};structure=cells("Prefix totals (prefix[0] = 0)","sequence",prefix);add("init","Initialize prefix[0]","The sum of zero elements is zero.");
-  for(let i=0;i<a.length;i++){variables={i,value:a[i],prefix:prefix[i]};add("loop","Read index "+i,"The previous prefix already stores the earlier total.",[i],[ptr("i",i)]);prefix.push((mutated?0:prefix[i])+a[i]);structure=cells("Prefix totals","sequence",prefix);variables={i,value:a[i],prefix:prefix[i+1]};add("add","Extend the prefix",mutated?"This mutation drops the previous total.":"Add the current value to the previous prefix.",[i],[ptr("i",i)],predict("What will prefix["+(i+1)+"] become?",prefix[i+1]));}
-  end("done","Prefix array",prefix,mutated?"The previous prefix was omitted, so these totals cannot generally answer range queries.":"For any valid l and r, subtract prefix[l] from prefix[r+1] to get the range sum.");
+  const prefix=[0], size=a.length+1;
+  const table=(active?:number,write?:number,allocate=false)=>rowOf("prefix",prefix,{size,read:active===undefined?[]:[active],write,allocate});
+  variables={i:null,prefix:0};
+  structure=cells("Prefix totals (prefix[0] = 0)","sequence",prefix);
+  work=withRows(calculate(`${a.length} + 1 = ${size} slots`),rowOf("a",a),table(undefined,undefined,true));
+  add("init","Create the prefix array","Start every slot at 0. The first slot stands for the sum before reading any values.");
+  for(let i=0;;i++){
+   const inside=i<a.length;
+   const input=rowOf("a",a,{read:inside?[i]:[]});
+   variables={i,...(inside?{value:a[i]}:{}),prefix:prefix[i]};
+   work=withRows(check("for",`${i} < ${a.length}`,inside,"Add one value","Return prefix"),input,table());
+   add("loop",inside?"Read index "+i:"Finish the loop",inside?"The next sum belongs one slot to the right because prefix[0] is the empty sum.":"Every input has been read.",inside?[i]:[],inside?[ptr("i",i)]:[]);
+   if(!inside)break;
+   prefix.push((mutated?0:prefix[i])+a[i]);
+   structure=cells("Prefix totals","sequence",prefix);
+   variables={i,value:a[i],prefix:prefix[i+1]};
+   work=withRows(calculate(mutated?String(a[i]):`${prefix[i]} + ${operand(a[i])}`,`prefix[${i+1}] = ${prefix[i+1]}`),
+     input,table(mutated?undefined:i,i+1));
+   add("add","Write prefix["+(i+1)+"]",mutated?"This mutation drops the previous total.":`Add a[${i}] to prefix[${i}]. The new cell stores the sum of the first ${i+1} ${i?"values":"value"}.`,[i],[ptr("i",i)],predict("What will prefix["+(i+1)+"] become?",prefix[i+1]));
+  }
+  variables={length:size};
+  work=withRows(calculate("return prefix"),rowOf("a",a),table());
+  end("done","Prefix array",prefix,mutated?"The previous prefix was omitted.":"Each slot counts one more input than the slot before it. Subtract two prefix totals to find the sum between them.");
  }else if(id==="stack"||id==="queue"){
   const stack=id==="stack",q:number[]=[],out:number[]=[];
-  const show=()=>{structure={kind:stack?"stack":"queue",label:stack?"Stack · top at right":"Queue · front at left",items:q.map((value,i)=>({value,label:stack?(i===q.length-1?"top":String(i)):(i===0?"front":i===q.length-1?"rear":String(i))})),output:[...out]};};
+  let allocated=false;
+  const show=()=>{structure={kind:stack?"stack":"queue",label:stack?"Stack · top at right":"Queue · front at left",items:q.map((value,i)=>({value,label:stack?(i===q.length-1?"top":String(i)):(i===0?"front":i===q.length-1?"rear":String(i))})),output:allocated?[...out]:undefined};};
   variables={size:0,removed:null,processed:0};show();add("init","Create empty "+id,"Start with no pending elements.");
   for(let i=0;i<a.length;i++){q.push(a[i]);show();variables={size:q.length,removed:null,processed:0};add("push",stack?"Push "+a[i]:"Enqueue "+a[i],"Append to the same end each time.",[i],[ptr("i",i)],predict("What will the "+id+" size become?",q.length));}
+  allocated=true;show();
   add("output","Create an empty output","Removed items will be recorded in processing order.");
   while(q.length){add("loop","Check pending elements","Remove only when the structure is nonempty.");const fromBack=stack!==mutated;const value=(fromBack?q.pop():q.shift())!;out.push(value);show();variables={size:q.length,removed:value,processed:out.length};add("pop",stack?"Pop "+value:"Dequeue "+value,fromBack?"Remove the newest remaining item.":"Remove the oldest remaining item.",[],[],predict("Which value will be removed next?",value));}
   end("done","Output order",out,mutated?"The variant removed from the wrong end.":stack?"LIFO reverses arrival order.":"FIFO preserves arrival order.");

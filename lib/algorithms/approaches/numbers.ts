@@ -1,3 +1,5 @@
+import {calculate,check} from "../working.ts";
+import { tracePrime } from "../prime.ts";
 import {method,fn,stmt,branch,assign,times,ret,close,loop,boolReturn} from "./kit.ts";
 export function arithmeticBit(toggle:boolean){
  return method("Brute force","Build the place value","Double 1 exactly k times to obtain the place value, then divide and take the remainder modulo 2."+(toggle?" Add or subtract the place value to flip the bit.":""),
@@ -47,32 +49,28 @@ export function testFactors(lcm:boolean){
  (a,_,step,done)=>{
   const small=Math.min(...a),large=Math.max(...a),delta=lcm?large:-1;
   let d=lcm?large:small,count=0,group=0;
-  step("init","Try "+d,"This is the first possible "+name+".",{d,small,large});
+  step("init","Try "+d,"This is the first possible "+name+".",{d,small,large},{work:calculate("d = "+d,undefined,"Check the remainder")});
+  function test(candidate:number,failed:boolean,skipped:number){
+   const expression=lcm?candidate+" % "+small+" ≠ 0":
+     small+" % "+candidate+" ≠ 0 or "+large+" % "+candidate+" ≠ 0";
+   const remainder=lcm?String(candidate%small):small%candidate+" or "+large%candidate;
+   step("test","Check "+candidate,(skipped?"After "+skipped+" more failed candidates, ":"")+
+     (failed?"A nonzero remainder rules this candidate out.":"The divisibility test succeeds."),
+     {d:candidate,small,large,failed:count},{work:check("while",expression,failed,lcm?"Add "+large:"Subtract 1","Return d",lcm?remainder+" ≠ 0":small%candidate+" ≠ 0 or "+large%candidate+" ≠ 0")});
+  }
   while(lcm?d%small!==0:small%d!==0||large%d!==0){
+   if(report(count+1))test(d,true,group);
    d+=delta;count++;group++;
    if(report(count)){
-    step("next","Advance to "+d,group>1?"Grouped "+group+" failed tests. Each candidate failed the divisibility check.":lcm?"The candidate was not divisible by both. Add the larger number.":"The candidate failed. Try the next smaller divisor.",{d,small,large,failed:count},{question:group===1?["Which candidate will be tested next?",d]:undefined});
+    step("next","Advance to "+d,group>1?"Grouped "+group+" failed tests. Each candidate failed the divisibility check.":lcm?"The candidate was not divisible by both. Add the larger number.":"The candidate failed. Try the next smaller divisor.",{d,small,large,failed:count},{work:calculate((d-delta)+(lcm?" + "+large:" − 1"),"d = "+d,"Check again",true),question:group===1?["Which candidate will be tested next?",d]:undefined});
     group=0;
    }
   }
-  step("test","Check "+d,(group?"After "+group+" more failed candidates, ":"")+"the divisibility test succeeds.",{d,small,large,failed:count});
-  done(d,"Candidates were tried in order, so this is the first valid "+name+".",{d,tests:count+1});
+  test(d,false,group);
+  done(d,"Candidates were tried in order, so this is the first valid "+name+".",{d,tests:count+1},{work:calculate("return "+d,lcm?"LCM":"GCD")});
  });
 }
 export const trialPrime=method("Brute force","Try every divisor","Check divisors from 2 to n − 1. A single exact division proves the number is composite.",
  "O(n)","A prime requires n − 2 divisibility tests. Large runs of failed tests are grouped for playback.","O(1)","Only the current divisor and the input are needed.",
  [fn("trialPrime","boolean","int n"),branch("guard","n < 2"),boolReturn(false,"small"),close("guardEnd"),times("loop","d","2","n"),branch("test","n % d == 0"),boolReturn(false,"factor"),close("ifEnd"),close("loopEnd"),boolReturn(true),close()],
- ([n],_,step,done)=>{
-  step("guard","Check that n is at least 2","A prime needs two different positive divisors.",{n});
-  if(n<2)return done("false","The input is below two.",{n},{},"small");
-  let start=2;
-  for(let d=2;d<n;d++){
-   const r=n%d;
-   if(!r||report(d-1)||d===n-1){
-    step("test",start===d?"Test divisor "+d:"Test divisors "+start+" to "+d,(start===d?"":"Earlier checks in this group failed. ")+n+" mod "+d+" = "+r+".",{n,d,remainder:r},{question:start===d?["What is the remainder when dividing by "+d+"?",r]:undefined});
-    start=d+1;
-   }
-   if(!r)return done("false",d+" divides "+n+" exactly.",{n,d},{},"factor");
-  }
-  done("true","No integer from 2 through n − 1 divides n.",{n});
- });
+ ([n],_,step,done)=>tracePrime(n,"linear",step,done));

@@ -69,6 +69,7 @@ export function firstDivergence(a:Trace,b:Trace):Divergence|null {
     let reason="";
     if(JSON.stringify(x.array)!==JSON.stringify(y.array))reason="Array snapshots differ.";
     else if(x.lineId!==y.lineId)reason="The runs take different execution branches.";
+    else if(x.work?.decision&&y.work?.decision&&x.work.decision.value!==y.work.decision.value)reason="The same line takes different branches because the condition changes.";
     else if(JSON.stringify(x.structure)!==JSON.stringify(y.structure))reason="Data structure snapshots differ.";
     else if(JSON.stringify(x.variables)!==JSON.stringify(y.variables))reason="The recorded variable state differs.";
     else if(x.terminal!==y.terminal||x.result?.kind!==y.result?.kind)reason="One run terminates differently.";

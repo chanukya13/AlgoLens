@@ -1,3 +1,4 @@
+import {calculate,check} from "../working.ts";
 import {lesson,solution,method,fn,stmt,assign,branch,ret,times,close,loop,sample,sequence,fault,divide,fixed} from "./kit.ts";
 
 const fib=lesson({
@@ -12,15 +13,18 @@ const fib=lesson({
  ([n],_,bug,step,done)=>{
   const stack:number[]=[],view=()=>({structure:sequence("Pending calls",stack.map(i=>"F("+i+")"),"stack")});
   function solve(i:number):number{
-   stack.push(i);step("test","Enter F("+i+")",i<2?"This term has a direct answer.":"The answer depends on the two preceding terms.",{n:i,depth:stack.length},view());
+   stack.push(i);step("test","Enter F("+i+")",i<2?"This term has a direct answer.":"The answer depends on the two preceding terms.",{n:i,depth:stack.length},
+     {...view(),work:check("if",i+" < 2",i<2,"Base case",i>=2?"Call F("+(i-1)+")":"Recurse")});
    let value=bug?1:i;const vars:Record<string,number>={n:i};
    if(i>=2){
-    const x=solve(i-1);step("first","Remember F("+(i-1)+") = "+x,"Keep this result while finding the other term.",{n:i,x},view());
+    const x=solve(i-1);step("first","Remember F("+(i-1)+") = "+x,"Keep this result while finding the other term.",{n:i,x},{...view(),work:calculate("F("+(i-1)+")","x = "+x,"Call F("+(i-2)+")")});
     const y=solve(i-2);Object.assign(vars,{x,y});value=x+y;
-    step("second","The second branch returns "+y,"Now both terms are available.",vars,view());
+    step("second","The second branch returns "+y,"Now both terms are available.",vars,{...view(),work:calculate("F("+(i-2)+")","y = "+y,"Add x and y")});
    }
    const why=i<2?"The base case stops this branch.":"The two earlier terms add up to "+value+".";
-   const frame={...view(),question:["What value does F("+i+") return?",value] as [string,number]};
+   const next=i===n?undefined:"Resume F("+stack.at(-2)+")";
+   const work=i<2?calculate("F("+i+")","return "+value,next):calculate(vars.x+" + "+vars.y,"return "+value,next);
+   const frame={...view(),work,question:["What value does F("+i+") return?",value] as [string,number]};
    if(i===n)done(value,why,vars,frame,i<2?"base":"done");
    else step(i<2?"base":"done","Return "+value,why,{...vars,value},frame);
    stack.pop();return value;
@@ -28,9 +32,15 @@ const fib=lesson({
  },"Brute force"),
  method("Optimal","Keep two terms","Compute each term only once, using two moving values.","O(n)","A loop performs exactly n additions.","O(1)","Only two terms and a temporary value are kept.",
  [fn("nextFib","int","int n"),assign("zero","x","0"),assign("one","y","1"),times("loop","i","0","n"),assign("next","z","x + y"),stmt("first","x = y"),stmt("second","y = z"),close("endLoop"),ret("x"),close()],
- ([n],_,step,done)=>{let x=0,y=1;step("one","Start with 0 and 1","The pair holds two adjacent terms.",{n,x,y});
-  for(let i=0;i<n;i++){const z=x+y;step("next","Add the two terms","Their sum is the next Fibonacci number.",{i,x,y,z},{question:["What is the next term?",z]});x=y;y=z;step("second","Shift the pair","The old first term will never be needed again.",{i,x,y});}
-  done(x,"The first value now holds F("+n+").",{n,x,y});
+ ([n],_,step,done)=>{let x=0,y=1;step("one","Start with 0 and 1","The pair holds two adjacent terms.",{n,x,y},{work:calculate("x = 0, y = 1",undefined,"Check i")});
+  for(let i=0;;i++){
+   step("loop","Are there terms left?","Shift the pair once per term.",{i,n,x,y},{work:check("for",i+" < "+n,i<n,"Add x and y","Return x")});
+   if(i===n)break;
+   const z=x+y;step("next","Add the two terms","Their sum is the next Fibonacci number.",{i,x,y,z},{work:calculate(x+" + "+y,"z = "+z,"Shift x"),question:["What is the next term?",z]});
+   x=y;step("first","Move y to x","The second term becomes the first.",{i,x,y,z},{work:calculate("x = y","x = "+x,"Shift y")});
+   y=z;step("second","Move z to y","The sum becomes the second term.",{i,x,y},{work:calculate("y = z","y = "+y,"Next term",true)});
+  }
+  done(x,"The first value now holds F("+n+").",{n,x,y},{work:calculate("return "+x,"F("+n+")")});
  }),true);
 
 const power=lesson({
@@ -45,20 +55,31 @@ const power=lesson({
  ([n],_,bug,step,done)=>{
   const stack:number[]=[];const view=()=>({structure:sequence("Waiting exponents",stack,"stack")});
   function solve(i:number):number{
-   stack.push(i);step("zero","Check exponent "+i,"Zero means an empty product, worth one.",{n:i},view());let value=1;
+   stack.push(i);step("zero","Check exponent "+i,"Zero means an empty product, worth one.",{n:i},{...view(),work:check("if",i+" == 0",i===0,"Return 1","Halve exponent")});let value=1;
    if(i){
-    const j=Math.floor(i/2);step("smaller","Solve a smaller power","Halving the exponent reduces the number of multiplications.",{n:i},{...view(),question:["What exponent enters the next call?",j]});
-    const half=solve(j);value=half*half;step("square","Square "+half,"This accounts for "+(2*j)+" factors of two.",{n:i,half,value},view());
-    if((i%2===1)!==bug){value*=2;step("double","Multiply by the extra two","An odd exponent has one more factor.",{n:i,value},view());}
+    const j=Math.floor(i/2);step("smaller","Solve a smaller power","Halving the exponent reduces the number of multiplications.",{n:i},{...view(),work:calculate("⌊"+i+" ÷ 2⌋","power("+j+")","Check exponent",true),question:["What exponent enters the next call?",j]});
+    const half=solve(j);value=half*half;step("square","Square "+half,"This accounts for "+(2*j)+" factors of two.",{n:i,half,value},{...view(),work:calculate(half+" × "+half,"value = "+value,"Check the remainder")});
+    const double=i%2===(bug?0:1);
+    step("odd","Check whether to double",bug?"The changed test doubles even powers.":"An odd exponent leaves one extra factor of two.",
+      {n:i,value},{...view(),work:check("if",i+" % 2 == "+(bug?0:1),double,"Double value","Return value")});
+    if(double){const before=value;value*=2;step("double","Multiply by the extra two",bug?"The modified condition selected this step.":"An odd exponent has one more factor.",{n:i,value},{...view(),work:calculate(before+" × 2","value = "+value,"Return value")});}
    }
-   if(i===n)done(value,"All factors have been accounted for.",{n,value},view(),i?"done":"base");
-   else step(i?"done":"base","Return "+value,"The waiting call can reuse this power.",{n:i,value},view());
+   const frame={...view(),work:calculate("return "+value,undefined,i===n?undefined:"Resume power("+stack.at(-2)+")")};
+   if(i===n)done(value,"All factors have been accounted for.",{n,value},frame,i?"done":"base");
+   else step(i?"done":"base","Return "+value,"The waiting call can reuse this power.",{n:i,value},frame);
    stack.pop();return value;
   }solve(n);
  },"Optimal time"),
  method("Baseline","Repeated doubling","Multiply by two once for each unit of the exponent.","O(n)","The loop performs n multiplications.","O(1)",fixed,
  [fn("doubleN","int","int n"),assign("init","value","1"),times("loop","i","0","n"),stmt("double","value *= 2"),close("endLoop"),ret("value"),close()],
- ([n],_,step,done)=>{let value=1;step("init","Start with 1","There are no factors yet.",{value,n});for(let i=0;i<n;i++){value*=2;step("double","Double the product","We have used "+(i+1)+" factors.",{i,n,value},{question:["What is the doubled value?",value]});}done(value,"The loop used exactly n factors.",{n,value});}));
+ ([n],_,step,done)=>{let value=1;step("init","Start with 1","There are no factors yet.",{value,n},{work:calculate("value = 1",undefined,"Check i")});
+  for(let i=0;;i++){
+   step("loop","Are there factors left?","Include exactly "+n+" factors of two.",{i,n,value},{work:check("for",i+" < "+n,i<n,"Double value","Return value")});
+   if(i===n)break;
+   const before=value; value*=2;
+   step("double","Double the product","We have used "+(i+1)+" factors.",{i,n,value},{work:calculate(before+" × 2","value = "+value,"Next factor",true),question:["What is the doubled value?",value]});
+  }
+  done(value,"The loop used exactly n factors.",{n,value},{work:calculate("return "+value)});}));
 
 const bitConstraints=["One nonnegative integer from 0 to 65,535.","The display uses 16 bit positions."];
 const complement=lesson({

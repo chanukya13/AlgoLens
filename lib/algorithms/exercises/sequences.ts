@@ -1,3 +1,4 @@
+import {calculate,check,showArray} from "../working.ts";
 import {exercise,fn,row,stmt,assign,ret,branch,times,close,length,stringLength,sample,sequence,fault} from "./kit.ts";
 
 const max=exercise({
@@ -10,12 +11,25 @@ const max=exercise({
  rows:[fn("largest","int"),length,assign("init","best","a[0]"),times("loop","i","1","n"),branch("compare","a[i] > best"),stmt("update","best = a[i]"),close("ifEnd"),close("loopEnd"),ret("best"),close()],
  bug:fault("Start with a fictitious zero","init","a[0]","0","Zero is too large for an all-negative array. Start with an actual element.")
 },(a,_,bug,emit,done)=>{
- let best=bug?0:a[0];emit("init","Choose a starting maximum",bug?"The variant assumes zero is a candidate.":"The first element is a real candidate even when all values are negative.",{best},{at:{i:0}});
- for(let i=1;i<a.length;i++){
-  emit("compare","Compare "+a[i]+" with "+best,"Only a larger value can replace the current maximum.",{i,best},{at:{i},kind:"compare",question:["Will best change? Enter 1 for yes, 0 for no.",Number(a[i]>best)]});
-  if(a[i]>best){best=a[i];emit("update","Keep "+best,"It exceeds every earlier value.",{i,best},{at:{i},kind:"found"});}
+ let best=bug?0:a[0];
+ const view=showArray(a);
+ emit("init","Choose a starting maximum",bug?"The variant assumes zero is a candidate.":"The first value works even when every value is negative.",
+  {best},{at:{i:0},work:view(calculate(bug?"best = 0":"best = a[0]","best = "+best),bug?undefined:0)});
+ for(let i=1;;i++){
+  const more=i<a.length;
+  emit("loop","Can we read index "+i+"?",more?"This index is inside the array.":"We reached the array length. Stop here.",{i,best},
+   {work:view(check("for",i+" < "+a.length,more,"Compare a[i]","Return best"))});
+  if(!more)break;
+  const larger=a[i]>best;
+  emit("compare","Is "+a[i]+" larger than "+best+"?",larger?"Replace the previous maximum.":"Keep the current maximum and move on.",{i,best},
+   {at:{i},kind:"compare",work:view(check("if",a[i]+" > "+best,larger,"Replace best","Keep best"),i),question:["Will best change? Enter 1 for yes, 0 for no.",Number(larger)]});
+  if(larger){
+   best=a[i];
+   emit("update","Keep "+best,"It exceeds every earlier value.",{i,best},
+    {at:{i},kind:"found",work:view(calculate("best = a["+i+"]","best = "+best),i)});
+  }
  }
- done(best,"The scan has considered all "+a.length+" elements.",{best});
+ done(best,"The scan has considered all "+a.length+" elements.",{best},{work:view(calculate("return best",String(best)))});
 });
 
 const search=exercise({
@@ -28,13 +42,22 @@ const search=exercise({
  rows:[fn("findFirst","int","int[] a, int target"),length,times("loop","i","0","n"),branch("compare","a[i] == target"),ret("i","found"),close("ifEnd"),close("loopEnd"),ret("-1"),close()],
  bug:fault("Return a one-based position","found","return i","return i + 1","Adding one reports the next index. Array positions start at zero.")
 },(a,target,bug,emit,done)=>{
- emit("length","Start at the front","Unsorted values give no safe way to skip a position.",{target,n:a.length});
- for(let i=0;i<a.length;i++){
+ const view=showArray(a);
+ emit("length","Start at the front","The values are unsorted. Any position could be the first match.",{target,n:a.length},
+  {work:view(calculate("n = "+a.length,"target = "+target))});
+ for(let i=0;;i++){
+  const more=i<a.length;
+  emit("loop","Is index "+i+" in range?",more?"This position exists. Check its value.":"All positions have been checked.",{i,target},
+    {work:view(check("for",i+" < "+a.length,more,"Check a[i]","Return −1"))});
+  if(!more)break;
   const hit=a[i]===target;
-  emit("compare","Test index "+i,hit?"This is the first matching value.":"The value differs, so keep scanning.",{i,target},{at:{i},kind:"compare",question:["Does this position match? Enter 1 for yes, 0 for no.",Number(hit)]});
-  if(hit)return done(i+Number(bug),"Every earlier position was checked first.",{i,target},{at:{i},kind:"found"},"found");
+  emit("compare","Test index "+i,hit?"This is the first matching value.":"The value differs, so keep scanning.",{i,target},
+    {at:{i},kind:"compare",work:view(check("if",a[i]+" == "+target,hit,bug?"Return i + 1":"Return i","Next index"),i),
+     question:["Does this position match? Enter 1 for yes, 0 for no.",Number(hit)]});
+  if(hit)return done(i+Number(bug),"Every earlier position was checked first.",{i,target},
+    {at:{i},kind:"found",work:view(calculate(bug?"return i + 1":"return i",String(i+Number(bug))),i)},"found");
  }
- done(-1,"There are no unchecked positions left.",{target});
+ done(-1,"There are no unchecked positions left.",{target},{work:view(calculate("return −1","No match"))});
 });
 
 const reverseText=exercise({
