@@ -34,7 +34,7 @@ const reverse=lesson({
  id:"reverse-vowels",name:"Reverse Only the Vowels",concept:"string-indexing",
  description:"Reverse the order of the vowels while keeping consonants, spaces and punctuation at their original indices. Both cases of a, e, i, o and u count.",
  constraints:ascii,returns:"The transformed string with its original length.",
- presets:[sample("Mixed case","AlgoLens"),sample("Adjacent","ae"),sample("No vowels","rhythm")],
+ presets:[sample("Mixed case","UntilBase"),sample("Adjacent","ae"),sample("No vowels","rhythm")],
  alternatives:["Swap every character pair.","Swap only consonants and leave the vowels fixed."],
  bug:fault("Ignore adjacent vowels","loop","l < r","l + 1 < r","Adjacent vowels at distinct positions may still need a swap.")
 },solution("Meet at vowel positions","Move each pointer until it reaches a vowel, then swap the two vowels.",

@@ -1,4 +1,4 @@
-# Run and deploy AlgoLens
+# Run and deploy UntilBase
 
 The [hosted app](https://algolens-dsa-lab.majorcoil32.chatgpt.site/) uses Firebase Authentication. A fresh checkout requires a Firebase project of your own to open the workspace. You can run the automated tests or [read the walkthrough](AlgoLens-Walkthrough.pdf) without signing in.
 
@@ -44,7 +44,7 @@ Keep the generated Monaco editor and WebAssembly runtimes in the deployed output
 
 ## Smoke test
 
-Open a lesson URL in a private window. Create an account using a Gmail address you control and a separate AlgoLens password. Confirm the original lesson opens immediately. Test playback, a practice run, a refresh, sign-out and sign-in. Request a password reset separately. Never share test credentials in a public demo.
+Open a lesson URL in a private window. Create an account using a Gmail address you control and a separate UntilBase password. Confirm the original lesson opens immediately. Test playback, a practice run, a refresh, sign-out and sign-in. Request a password reset separately. Never share test credentials in a public demo.
 
 Registration checks the address format without verifying inbox ownership. The sign-in gate controls the interface. Static educational assets and practice test cases are publicly distributed. Any future private service should enforce its own authorization. Browser progress and drafts are local to the account and browser. Keep confidential student information and official grades elsewhere.
 

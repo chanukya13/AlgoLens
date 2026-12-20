@@ -1,6 +1,6 @@
-# AlgoLens — DSA learning, coding practice and Playground
+# UntilBase — DSA learning, coding practice and Playground
 
-AlgoLens is a beginner DSA learning studio. Students can explore 16 topics, 80 interactive problems and 173 selectable approaches in Java, Python, C++ and JavaScript. The source examples follow deterministic TypeScript traces. Students can predict upcoming steps, investigate counterexamples and check understanding with practice questions.
+UntilBase is a beginner DSA learning studio. Students can explore 16 topics, 80 interactive problems and 173 selectable approaches in Java, Python, C++ and JavaScript. The source examples follow deterministic TypeScript traces. Students can predict upcoming steps, investigate counterexamples and check understanding with practice questions.
 
 ## Appearance and Practice layout
 
@@ -49,7 +49,7 @@ Search the library by topic or problem title. Every workspace begins with the to
 
 First-time learners can use **Start first problem**. Each topic opens with a short primer and links to its prerequisites. Problem five ends with a question that applies the idea to a different setting. **Mark as complete** and **Completed · Undo** update a per-account browser checklist independently of graded responses. The library recommends the earliest problem left unchecked. Later topics remain available for review. Existing lesson links still work.
 
-The sequence and teaching examples are original. Problem selection draws on [LeetCode 75](https://leetcode.com/studyplan/leetcode-75/) and [Top Interview 150](https://leetcode.com/studyplan/top-interview-150/). See [Max Consecutive Ones](https://leetcode.com/problems/max-consecutive-ones/), [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/), [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) and [Search Insert Position](https://leetcode.com/problems/search-insert-position/) for representative practice problems. AlgoLens uses its own descriptions, smaller inputs and explicit output conventions for playback.
+The sequence and teaching examples are original. Problem selection draws on [LeetCode 75](https://leetcode.com/studyplan/leetcode-75/) and [Top Interview 150](https://leetcode.com/studyplan/top-interview-150/). See [Max Consecutive Ones](https://leetcode.com/problems/max-consecutive-ones/), [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/), [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) and [Search Insert Position](https://leetcode.com/problems/search-insert-position/) for representative practice problems. UntilBase uses its own descriptions, smaller inputs and explicit output conventions for playback.
 
 [Classroom demonstration and transfer activity](CLASSROOM.md)
 
@@ -184,7 +184,7 @@ The pure algorithm definitions generate deeply frozen Trace objects, with determ
 
 ## Account access
 
-The shared shell checks the Firebase session before mounting navigation, lessons or progress. Signed-out visitors see sign-in even when opening a direct lesson link. Choose **Create account**, enter a Gmail address and a separate AlgoLens password, then start learning immediately. Passwords require 12–128 characters and an uppercase letter, a lowercase letter, a digit and a supported special character. Registration sends no verification email. Earlier accounts with an unconfirmed address can sign in. The requested lesson is preserved. Only the explicit password recovery action requests an email.
+The shared shell checks the Firebase session before mounting navigation, lessons or progress. Signed-out visitors see sign-in even when opening a direct lesson link. Choose **Create account**, enter a Gmail address and a separate UntilBase password, then start learning immediately. Passwords require 12–128 characters and an uppercase letter, a lowercase letter, a digit and a supported special character. Registration sends no verification email. Earlier accounts with an unconfirmed address can sign in. The requested lesson is preserved. Only the explicit password recovery action requests an email.
 
 Checking the address format does not prove that a student owns the inbox. A typo could create an account that the student cannot recover. Treat the account as a way to enter this learning app. Keep grading, identity verification and private records in a separate trusted system.
 

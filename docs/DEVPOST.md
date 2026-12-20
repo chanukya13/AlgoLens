@@ -1,8 +1,8 @@
-# AlgoLens | Why did binary search get stuck?
+# UntilBase | Why did binary search get stuck?
 
 **Students predict the next step of an algorithm, see where a bug changes the result and test their own fix in code.**
 
-[Try AlgoLens](https://algolens-dsa-lab.majorcoil32.chatgpt.site/) · [Visual walkthrough without sign-in](AlgoLens-Walkthrough.pdf) · [Source code](https://github.com/chanukya13/AlgoLens)
+[Try UntilBase](https://algolens-dsa-lab.majorcoil32.chatgpt.site/) · [Visual walkthrough without sign-in](AlgoLens-Walkthrough.pdf) · [Source code](https://github.com/chanukya13/AlgoLens)
 
 ## Inspiration
 
@@ -34,4 +34,4 @@ In a classroom pilot, ask students to explain the bug and then predict the resul
 
 ## Tools and credits
 
-Next.js, React, TypeScript, Tailwind CSS, shadcn-style components, Radix UI, Lucide, Monaco Editor, Firebase Authentication, LiveCodes Java Wasm, Runno, Geist and JetBrains Mono. LeetCode study plans informed the selection of problems. AlgoLens uses original examples and explanations. OpenAI tools assisted with coding, testing, writing and the data structure illustration.
+Next.js, React, TypeScript, Tailwind CSS, shadcn-style components, Radix UI, Lucide, Monaco Editor, Firebase Authentication, LiveCodes Java Wasm, Runno, Geist and JetBrains Mono. LeetCode study plans informed the selection of problems. UntilBase uses original examples and explanations. OpenAI tools assisted with coding, testing, writing and the data structure illustration.
