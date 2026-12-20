@@ -1,6 +1,6 @@
 # Run and deploy UntilBase
 
-UntilBase uses Firebase Authentication. A fresh checkout requires a Firebase project of your own to open the workspace. You can run the automated tests or [read the walkthrough](UntilBase-Walkthrough.pdf) without signing in.
+The [hosted app](https://untilbase.vercel.app/) uses Firebase Authentication. A fresh checkout requires a Firebase project of your own to open the workspace. You can run the automated tests or [read the walkthrough](UntilBase-Walkthrough.pdf) without signing in.
 
 ## Set up sign-in
 
