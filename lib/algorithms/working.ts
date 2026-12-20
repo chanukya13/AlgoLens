@@ -20,6 +20,7 @@ export type CellRow = {
 export type Working = {
   readonly expression: string;
   readonly evaluation?: string;
+  readonly division?: {readonly quotient:number; readonly remainder:number};
   readonly decision?: Decision;
   readonly next?: string;
   readonly repeat?: boolean;
@@ -33,6 +34,13 @@ export function check(keyword: Decision["keyword"], expression: string, value: b
 
 export function calculate(expression: string, evaluation?: string, next?: string, repeat=false): Working {
   return {expression, evaluation, next, repeat};
+}
+
+// These lessons divide nonnegative integers. Show the discarded part only
+// when truncation affects the answer, without requiring floor notation.
+export function integerDivision(work:Working, dividend:number, divisor:number):Working {
+  const remainder=dividend%divisor;
+  return remainder ? {...work,division:{quotient:Math.floor(dividend/divisor),remainder}} : work;
 }
 
 export function rowOf(name: string, values: readonly number[], options: Omit<CellRow, "name"|"values">={}): CellRow {

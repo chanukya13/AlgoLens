@@ -1,5 +1,5 @@
 import { displayResult, textProblems } from "./topics.ts";
-import { calculate, check, operand, type Working } from "./working.ts";
+import { calculate, check, integerDivision, operand, type Working } from "./working.ts";
 import type { CodeLine, Trace, TraceStep, Value } from "./types.ts";
 
 // Keep the diagram (pointers, stack, tree, matrix, etc.) on screen while
@@ -73,8 +73,9 @@ export function flowForStep(trace:Trace, step:TraceStep, source:readonly CodeLin
   // Index scans and divide-and-conquer searches.
   if(op==="length")return write("a.length",`n = ${n}`);
   if(op==="mid"||op==="middle"){
-    const distance=Number(v.high)-Number(v.low);
-    return write(op==="middle"?`⌊(${v.low} + ${v.high}) ÷ 2⌋`:`${v.low} + ⌊${distance} ÷ 2⌋`,assignment("mid"));
+    const low=Number(v.low),high=Number(v.high);
+    const expression=op==="middle"?`(${low} + ${high}) ÷ 2`:`${low} + (${high-low} ÷ 2)`;
+    return integerDivision(write(expression,assignment("mid")),op==="middle"?low+high:high-low,2);
   }
   switch(id){
     case "binary-search":
@@ -284,7 +285,7 @@ export function flowForStep(trace:Trace, step:TraceStep, source:readonly CodeLin
     }
   }
   if(id==="list-length"&&op==="test")return test(`${v.head==="null"?"null":"node "+v.head} == null`,v.head==="null","Return 0","Count rest");
-  if(id==="list-middle"&&op==="half")return write(`⌊${v.size} ÷ 2⌋`,assignment("half"));
+  if(id==="list-middle"&&op==="half")return integerDivision(write(`${v.size} ÷ 2`,assignment("half")),Number(v.size),2);
   if(id==="queue"||id==="stack"||id==="reverse-array"){
     if(op==="init"&&v.n!=null)return write("out = "+n+" slots");
     if(op==="loop")return test(`${v.size} > 0`,Number(v.size)>0,id==="queue"?"Dequeue":"Pop","Return output","while");
@@ -319,7 +320,9 @@ export function flowForStep(trace:Trace, step:TraceStep, source:readonly CodeLin
   if(id==="row-sums"||id==="column-sums"){
     const row=id==="row-sums";
     if(op==="test")return test(`${v.group} == ${v.g}`,v.group===v.g,"Add cell","Skip cell");
-    if(op==="key")return write(row?`⌊${i} ÷ ${step.gridColumns}⌋`:`${i} % ${step.gridColumns}`,assignment("group"));
+    if(op==="key"&&step.gridColumns)return row
+      ?integerDivision(write(`${i} ÷ ${step.gridColumns}`,assignment("group")),i,step.gridColumns)
+      :write(`${i} % ${step.gridColumns}`,assignment("group"));
     if(op==="add"&&v.total!=null)return add("total",a[i]);
   }
   if(id==="diagonal-sum"){
@@ -350,7 +353,7 @@ export function flowForStep(trace:Trace, step:TraceStep, source:readonly CodeLin
     if(op==="clear")return write(`${before.n} & ${Number(before.n)-1}`,v.rest!=null?assignment("rest"):assignment("n"));
     if(op==="shift")return write(`${before.n} >> 1`,assignment("n"));
     if(op==="read")return write(`${v.n} & 1 = ${v.bit}`,assignment("count"));
-    if(op==="bit")return write(`⌊${v.n} ÷ ${v.place}⌋ % 2`,assignment("bit"));
+    if(op==="bit")return integerDivision(write(`(${v.n} ÷ ${v.place}) % 2`,assignment("bit")),Number(v.n),Number(v.place));
     if(op==="double")return write(`${before.place} × 2`,assignment("place"));
     if(op==="halve")return write(`${before.n} ÷ 2`,assignment("n"));
     if(op==="loop")return test(`${v.n} > 1 and ${v.n} % 2 == 0`,Number(v.n)>1&&Number(v.n)%2===0,"Halve n","Check n","while");

@@ -9,6 +9,7 @@ test("signed-in journey: language, prediction, experiment, debug, challenge, mas
  await page.goto("/");
  await expect(page.getByRole("heading",{name:/See the logic/})).toBeVisible();
  await page.getByRole("link",{name:/Start learning/}).click();
+ await page.getByRole("button",{name:"Searching",exact:true}).click();
  await page.locator('a[href="/algorithms/binary-search/"]').click();
  await page.getByRole("combobox",{name:"Programming language"}).selectOption("python");
  await expect(page.getByText("Python source",{exact:true})).toBeVisible();
@@ -75,7 +76,9 @@ test("input edits lock stale playback and algorithm preference survives refresh"
 });
 test("foundation path, string input, stack playback and linked-list mutation",async({page})=>{
  await page.goto("/algorithms/");
- await expect(page.locator(".problem-row")).toHaveCount(80);
+ await expect(page.locator(".library-count")).toContainText("80 problems");
+ await page.getByRole("button",{name:"Strings",exact:true}).click();
+ await expect(page.locator(".problem-row")).toHaveCount(5);
  await page.locator('a[href="/algorithms/string/"]').click();
  await page.getByLabel("String (case-sensitive)").fill("abba");
  await page.getByRole("button",{name:"Run trace"}).click();
