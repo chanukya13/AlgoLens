@@ -10,6 +10,8 @@ import type { Working } from '@/lib/algorithms/working';
 import { bufferRows, collectionOf, outputRow } from "@/lib/algorithms/collections";
 import { Collection, Formula, Row, Typed, WorkingPanel, pythonFormula } from "./working-panel";
 import { cn } from "@/lib/utils";
+import { pointerHistory } from "@/lib/algorithms/pointer-history";
+import { PointerArray } from "./pointer-array";
 // Lesson playback and both sides of a comparison must render the same
 // calculation. The source line may differ between the two language examples.
 export function Visualization({trace,step,source,language,changedLine=false}:{
@@ -44,7 +46,9 @@ function StructureVisualization({trace,id,step,previous,line,work}:{
   const sorting=id.endsWith("-sort")||id==="sort-colors",search=sortedProblems.has(id)&&id!=="two-pointers";
   const windowView=windowProblems.has(id)||id==="flip-ones"||id==="shortest-window";
   const meta=list?"Node links":grid?"Row and column indices":tree?"Binary tree":step.bits?"Bit positions":search?"Search space":sorting?"Array order":windowView?"Current window":isText?"Character positions":scalarProblems.has(id)?"Input value":"Input positions";
-  const active=step.highlights.find(h=>h.kind==="found"||h.kind==="swap"||h.kind==="compare"||h.kind==="incoming"||h.kind==="active")?.indices[0] ?? step.pointers.find(p=>p.name==="mid"||p.name==="i"||p.name==="right")?.index;
+  const trackPointers=showArray&&!grid&&!tree&&!list&&!step.bits&&!showStructure&&!hasBuffer&&!output;
+  const history=trackPointers?pointerHistory(trace,step):{current:step.pointers,previous:[],moving:[]};
+  const active=history.current.find(p=>history.moving.includes(p.name))?.index??step.highlights.find(h=>h.kind==="found"||h.kind==="swap"||h.kind==="compare"||h.kind==="incoming"||h.kind==="active")?.indices[0] ?? step.pointers.find(p=>p.name==="mid"||p.name==="i"||p.name==="right")?.index;
   useEffect(()=>{
     const scroller=focusRef.current; if(!scroller||active===undefined)return;
     const cell=scroller.querySelector<HTMLElement>(`[data-index="${active}"]`);
@@ -69,24 +73,8 @@ function StructureVisualization({trace,id,step,previous,line,work}:{
       {!showArray&&<Row index={step.index} row={{name:"a",values:step.array,read:step.highlights.flatMap(h=>h.indices)}}/>}
       {!showArray?null:step.array.length===0?<div className="empty-array"><Layers3 size={31}/><strong>{isText?"Empty string":list?"Empty list":tree?"Empty tree":"Empty array"}</strong><p>No elements to display. Follow the trace to see how the algorithm handles it.</p></div>:step.bits?<BitView step={step}/>:grid||tree||list?<div ref={focusRef} className="structure-scroll" tabIndex={0} aria-label={meta}>
         {grid?<GridView step={step}/>:tree?<TreeView step={step}/>:<ListView step={step}/>}
-      </div>:<div className="array-scroll" ref={focusRef} tabIndex={0} aria-label="Algorithm array visualization; scroll horizontally for all elements">
-        <div className="array-track">
-          {step.array.map((value,index)=>{
-            const display=isText?(value===32?"␣":String.fromCharCode(value)):value;
-            const range=step.ranges.find(r=>index>=r.start&&index<=r.end);
-            const highlights=step.highlights.filter(h=>h.indices.includes(index));
-            const kind=highlights.find(h=>h.kind==="found")?.kind??highlights[0]?.kind;
-            const pointers=step.pointers.filter(p=>p.index===index);
-            return <div data-index={index} className="array-group" key={index}>
-              <div className="pointer-slot">{pointers.map(p=><span key={p.name} className="pointer" data-tone={p.tone}>{p.name}</span>)}</div>
-              <div className={cn("array-cell",range&&`range-${range.kind}`,search&&!range&&!step.terminal&&"cell-eliminated",kind&&`highlight-${kind}`)} aria-label={`Index ${index}, value ${display}${range?`, ${range.kind}`:""}${kind?`, ${kind}`:""}`}><span key={value} className="cell-value">{previous&&previous.array[index]!==value?<Typed>{String(display)}</Typed>:display}</span></div>
-              <span className="array-index">{index}</span>
-              <div className="cell-tag">{kind==="outgoing"?"out":kind==="incoming"?"in":kind==="swap"?"swap":kind==="found"?"found":kind==="compare"?"compare":kind==="active"?"active":range?.kind==="sorted"?"fixed":""}</div>
-            </div>;
-          })}
-        </div>
-      </div>}
-      {step.pointers.some(p=>p.index<0||p.index>=step.array.length)&&<div className="out-of-range"><MoveHorizontal size={14}/> {step.pointers.filter(p=>p.index<0||p.index>=step.array.length).map(p=>`${p.name} = ${p.index}`).join(" · ")} (outside array bounds)</div>}
+      </div>:<PointerArray step={step} previous={previous} history={history} tracked={trackPointers&&!!history.current.length} search={search} isText={isText} focusRef={focusRef}/>}
+      {history.current.some(p=>p.index<0||p.index>=step.array.length)&&<div className="out-of-range"><MoveHorizontal size={14}/> {history.current.filter(p=>p.index<0||p.index>=step.array.length).map(p=>`${p.name} = ${p.index}`).join(" · ")} (outside array bounds)</div>}
       {showStructure&&step.structure&&<div className="structure-panel" aria-label={step.structure.label}>
         <div className="structure-title"><Layers3 size={15}/>{step.structure.label}</div>
         {step.structure.columns?<div className="structure-scroll" tabIndex={0} aria-label="Output grid"><GridView step={step} output/></div>:step.structure.items.length===0?<p className="structure-empty">Empty · no items</p>:<div ref={track} className={cn("structure-track","structure-"+step.structure.kind)} tabIndex={0}>

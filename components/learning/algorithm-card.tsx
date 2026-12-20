@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useProgress } from "@/components/intelligence/progress-provider";
 import { Prerequisites } from "./path-guide";
-import { Check,ListFilter } from "lucide-react";
+import { Check,ChevronDown,ListFilter } from "lucide-react";
 import { getAlgorithm } from "@/lib/algorithms";
 import type { ModelId, Topic } from "@/lib/algorithms/topics";
 import { problemInfo } from "@/lib/algorithms/problem-info";
@@ -30,15 +30,15 @@ export function TopicSketch({name}:{name:Topic["name"]}){
   })}
  </svg>;
 }
-export function TopicCard({topic,order,ids,details,counts}:{counts:Record<string,number>;topic:Topic;order:number;ids:readonly ModelId[];details:boolean}){
+export function TopicCard({topic,order,ids,details,counts,open,toggle}:{
+ counts:Record<string,number>; topic:Topic; order:number; ids:readonly ModelId[];
+ details:boolean; open:boolean; toggle:()=>void;
+}){
  const {data}=useProgress();
  const covered=topic.models.filter(id=>data.completed.includes(id)).length;
- return <article className="panel topic-card" data-area={topic.group}>
-  <header>
-   <div className="topic-heading"><div><span>TOPIC {String(order).padStart(2,"0")}{covered>0&&" · "+covered+"/"+topic.models.length+" DONE"}</span><h2>{topic.name}</h2></div><TopicSketch name={topic.name}/></div>
-   <p>{topic.intro}</p>
-   {details&&<Prerequisites topic={topic}/>}
-  </header>
+ const panelId="topic-"+order;
+ const number="TOPIC "+String(order).padStart(2,"0")+(covered?" · "+covered+"/"+topic.models.length+" DONE":"");
+ const lessons=<>
   <div className="model-list">{ids.map(id=>{
     const a=getAlgorithm(id)!;
     return <div className="lesson-actions" key={id}><Link href={"/algorithms/"+id+"/"} prefetch={false} className="problem-row">
@@ -50,5 +50,39 @@ export function TopicCard({topic,order,ids,details,counts}:{counts:Record<string
   {details&&<details className="topic-details"><summary><ListFilter size={14}/> Problem details</summary>
     {ids.map(id=><div key={id}><strong>{problemInfo(id).name}</strong><p>{problemInfo(id).description}</p><p>Prerequisites · {getAlgorithm(id)!.prerequisites.join(", ")}</p></div>)}
   </details>}
+ </>;
+ if(!details)return <article className="panel topic-card" data-area={topic.group}>
+   <header>
+     <div className="topic-heading"><div><span>{number}</span><h2>{topic.name}</h2></div><TopicSketch name={topic.name}/></div>
+     <p>{topic.intro}</p>
+   </header>
+   {lessons}
+ </article>;
+ return <article className="panel topic-card" data-area={topic.group} data-open={open}>
+  <h2>
+   <button type="button" className="topic-toggle" aria-expanded={open} aria-controls={panelId}
+    aria-labelledby={panelId+"-name"} aria-describedby={panelId+"-count"} onClick={event=>{
+      const button=event.currentTarget;
+      toggle();
+      // Collapsing an earlier topic can move the chosen heading above the viewport.
+      if(!open)requestAnimationFrame(()=>{
+        const rect=button.getBoundingClientRect();
+        if(button.isConnected&&(rect.top<76||rect.bottom>window.innerHeight-110))
+          button.scrollIntoView({block:"start"});
+      });
+    }}>
+     <TopicSketch name={topic.name}/>
+     <span className="topic-label"><small>{number}</small><span id={panelId+"-name"}>{topic.name}</span></span>
+     <span className="topic-summary">{topic.intro}</span>
+     <span id={panelId+"-count"} className="topic-count">{ids.length} {ids.length===1?"problem":"problems"}</span>
+     <ChevronDown size={19} aria-hidden="true"/>
+   </button>
+  </h2>
+  <div id={panelId} hidden={!open} className="topic-lessons">
+   {open&&<>
+    <div className="topic-intro"><p>{topic.intro}</p><Prerequisites topic={topic}/></div>
+    {lessons}
+   </>}
+  </div>
  </article>;
 }

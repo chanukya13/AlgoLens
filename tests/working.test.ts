@@ -152,7 +152,7 @@ test("all lessons and approaches show calculations and a path through each prese
           const why=[lesson.id,method.key,preset.label,lang.id,step.lineId].join(" / ");
           const work=flowForStep(trace,step,source);
           assert.ok(work.expression.trim(),why);
-          assert.doesNotMatch(JSON.stringify(work),/undefined|NaN|Infinity|\\u0000/,why);
+          assert.doesNotMatch(JSON.stringify(work),/⌊|⌋|undefined|NaN|Infinity|\\u0000/,why);
           assert.ok(step.terminal||work.decision||work.next,why);
           if(work.decision)assert.ok(work.decision.yes&&work.decision.no,why);
           if(!step.work&&!step.terminal&&!work.decision){

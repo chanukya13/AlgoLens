@@ -1,4 +1,4 @@
-import {calculate,check} from "../working.ts";
+import {calculate,check,integerDivision} from "../working.ts";
 import {lesson,solution,method,fn,stmt,assign,branch,ret,times,close,loop,sample,sequence,fault,divide,fixed} from "./kit.ts";
 
 const fib=lesson({
@@ -57,7 +57,7 @@ const power=lesson({
   function solve(i:number):number{
    stack.push(i);step("zero","Check exponent "+i,"Zero means an empty product, worth one.",{n:i},{...view(),work:check("if",i+" == 0",i===0,"Return 1","Halve exponent")});let value=1;
    if(i){
-    const j=Math.floor(i/2);step("smaller","Solve a smaller power","Halving the exponent reduces the number of multiplications.",{n:i},{...view(),work:calculate("⌊"+i+" ÷ 2⌋","power("+j+")","Check exponent",true),question:["What exponent enters the next call?",j]});
+    const j=Math.floor(i/2);step("smaller","Solve a smaller power","Halving the exponent reduces the number of multiplications.",{n:i},{...view(),work:integerDivision(calculate(i+" ÷ 2","power("+j+")","Check exponent",true),i,2),question:["What exponent enters the next call?",j]});
     const half=solve(j);value=half*half;step("square","Square "+half,"This accounts for "+(2*j)+" factors of two.",{n:i,half,value},{...view(),work:calculate(half+" × "+half,"value = "+value,"Check the remainder")});
     const double=i%2===(bug?0:1);
     step("odd","Check whether to double",bug?"The changed test doubles even powers.":"An odd exponent leaves one extra factor of two.",

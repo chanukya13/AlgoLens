@@ -1,4 +1,4 @@
-import { calculate, check, rowOf, withRows, type Working } from "../working.ts";
+import { calculate, check, integerDivision, rowOf, withRows, type Working } from "../working.ts";
 import {lesson,solution,method,fn,stmt,assign,branch,ret,times,close,loop,sample,sequence,fault,length,mutable,swap,buffer,divide,either,fixed,vector,type Frame} from "./kit.ts";
 import {merge,makeMerge,simpleSort} from "../approaches/sorting.ts";
 
@@ -38,7 +38,7 @@ function digits(palindrome:boolean){
    value=palindrome?value*10+digit:value+digit;
    step("add",palindrome?"Append "+digit:"Add "+digit,palindrome?"Multiplying by ten makes room for one more digit.":"Each digit contributes once, even if its value is zero.",{n,digit,value},{work:show(calculate(palindrome?`${previous} × 10 + ${digit}`:`${previous} + ${digit}`,`value = ${value}`,"Drop the last digit"),true,true),question:["What is the new value?",value]});
    n=Math.floor(n/10);
-   step("remove","Drop the processed digit","Integer division by ten keeps the part to its left.",{n,value},{work:show(calculate(`⌊${before} ÷ 10⌋`,`n = ${n}`,"Back to while",true))});
+   step("remove","Drop the processed digit","Integer division by ten keeps the part to its left.",{n,value},{work:show(integerDivision(calculate(`${before} ÷ 10`,`n = ${n}`,"Back to while",true),before,10))});
   }
   done(palindrome?String(value===original):value,palindrome?"Compare "+value+" with "+original+".":"Every decimal digit has contributed once.",{original,value},
     {work:withRows(palindrome?calculate(`${value} == ${original}`,`return ${value===original}`):calculate(`return ${value}`,"Sum of digits"),

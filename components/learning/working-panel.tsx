@@ -35,7 +35,7 @@ function Fork({decision}: {decision:Decision}) {
 }
 
 export function Formula({work,terminal}: {work:Working;terminal:boolean}) {
-  const {expression,evaluation,decision,next,repeat}=work;
+  const {expression,evaluation,decision,next,repeat,division}=work;
   return <div className="flow-operation" data-terminal={terminal}>
     <div className="flow-formula">
       {decision&&<span className="flow-key"><Split size={15} aria-hidden="true"/>{decision.keyword}</span>}
@@ -43,6 +43,9 @@ export function Formula({work,terminal}: {work:Working;terminal:boolean}) {
       {evaluation&&<span className="flow-eval">
         <ArrowRight size={17} className="flow-later" aria-hidden="true"/>
         <Typed delay={.46} duration={.33}>{evaluation}</Typed>
+      </span>}
+      {division&&<span className="division-note flow-arrive">
+        Keep {division.quotient}, drop remainder {division.remainder}
       </span>}
     </div>
     {decision?<Fork decision={decision}/>:next?<div className="flow-next flow-arrive" data-repeat={repeat}>
