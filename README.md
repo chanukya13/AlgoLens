@@ -1,12 +1,12 @@
-# AlgoLens
+# UntilBase
 
-**See the logic. Understand the why.**
+**Until the logic clicks.**
 
-AlgoLens helps students learn data structures and algorithms by predicting the next step, watching variables change and finding inputs that expose bugs. Students can then write and test their own solutions in **Java, Python, C++ and JavaScript**.
+UntilBase helps students learn data structures and algorithms by predicting the next step, watching variables change and finding inputs that expose bugs. Students can then write and test their own solutions in **Java, Python, C++ and JavaScript**.
 
-[Open AlgoLens](https://algolens-sand.vercel.app/) · [View the four-page walkthrough](docs/AlgoLens-Walkthrough.pdf) · [Try Binary Search](https://algolens-sand.vercel.app/algorithms/binary-search/)
+[Open UntilBase](https://algolens-sand.vercel.app/) · [View the four-page walkthrough](docs/AlgoLens-Walkthrough.pdf) · [Try Binary Search](https://algolens-sand.vercel.app/algorithms/binary-search/)
 
-The live app requires a Gmail address and a separate AlgoLens password. You can read the walkthrough without an AlgoLens account.
+The live app requires a Gmail address and a separate UntilBase password. You can read the walkthrough without an UntilBase account.
 
 ## Can one line keep a search running forever?
 
@@ -70,6 +70,6 @@ In the reviewed release, **244 automated tests passed**. The practice verificati
 
 ## Credits
 
-Built for the Silicon Valley Buildathon. The problem selection draws on [LeetCode study plans](https://leetcode.com/studyplan/leetcode-75/). AlgoLens uses its own teaching examples and explanations. Browser execution uses [LiveCodes Java Wasm](https://www.npmjs.com/package/@live-codes/java-wasm) and [Runno](https://github.com/taybenlor/runno). The [font licenses](public/fonts/) accompany Geist and JetBrains Mono. OpenAI tools assisted with development, tests, writing and the data structure illustration.
+Built for the Silicon Valley Buildathon. The problem selection draws on [LeetCode study plans](https://leetcode.com/studyplan/leetcode-75/). UntilBase uses its own teaching examples and explanations. Browser execution uses [LiveCodes Java Wasm](https://www.npmjs.com/package/@live-codes/java-wasm) and [Runno](https://github.com/taybenlor/runno). The [font licenses](public/fonts/) accompany Geist and JetBrains Mono. OpenAI tools assisted with development, tests, writing and the data structure illustration.
 
 [Technical guide](docs/TECHNICAL-GUIDE.md) · [Classroom activity](docs/CLASSROOM.md) · [Demo guide](docs/DEMO.md) · [Deployment guide](docs/DEPLOYMENT.md)

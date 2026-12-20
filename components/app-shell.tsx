@@ -1,4 +1,5 @@
 "use client";
+import { BRAND_NAME, TAGLINE } from "@/lib/brand";
 import Link from "next/link";
 import { usePathname,useRouter } from "next/navigation";
 import { createContext,useContext,useEffect,useState } from "react";
@@ -49,7 +50,7 @@ function Shell({children}:{children:React.ReactNode}) {
     const waiting=access.screen==="restoring"||access.screen==="returning";
     return <EntryFrame themeButton={<AppearanceTools/>}>
         {waiting?<div className="account-page"><div className="account-form-panel entry-pending" role="status">
-          <span className="release-dot"/>{access.screen==="restoring"?"Checking your session…":"Opening AlgoLens…"}
+          <span className="release-dot"/>{access.screen==="restoring"?"Checking your session…":"Opening "+BRAND_NAME+"…"}
           <noscript>Please enable JavaScript to sign in.</noscript>
         </div></div>:<AuthPage key={access.screen} mode={access.screen} destination={access.destination}/>}
       </EntryFrame>;
@@ -65,7 +66,7 @@ function Shell({children}:{children:React.ReactNode}) {
   return <div className={cn("app-shell",hidden&&"sidebar-closed",question&&"question-shell")}>
     <aside id="app-navigation" className={cn("sidebar",open&&"sidebar-open")} aria-label="Main navigation">
       <div className="nav-logo">
-        <Link className="brand" href="/" aria-label="AlgoLens home"><Brand/></Link>
+        <Link className="brand" href="/" aria-label={BRAND_NAME+" home"}><Brand/></Link>
         <button className="icon-action mobile-dismiss" {...hint("Close menu")} onClick={()=>setOpen(false)}><X size={19}/></button>
       </div>
       <nav className="sidebar-body">
@@ -86,7 +87,7 @@ function Shell({children}:{children:React.ReactNode}) {
         </button>
         <button className="icon-action nav-mobile-open" {...hint("Open navigation")} aria-expanded={open} aria-controls="app-navigation" onClick={()=>setOpen(!open)}><Menu size={20}/></button>
         {question?<div className="question-actions" ref={setToolbar}/>:<div className="route-label">
-          <Link className="brand compact-brand" href="/" aria-label="AlgoLens home"><Brand/></Link>
+          <Link className="brand compact-brand" href="/" aria-label={BRAND_NAME+" home"}><Brand/></Link>
           <strong>{current?.name??"Account"}</strong>
         </div>}
         <div className="shell-tools">
@@ -97,7 +98,7 @@ function Shell({children}:{children:React.ReactNode}) {
       <main id="main-content" className="main-content">
         <Toolbar.Provider value={toolbar}><ProgressProvider key={profile} profile={profile}>{children}</ProgressProvider></Toolbar.Provider>
       </main>
-      {!practice&&!match("/playground/")&&<footer className="app-footer"><span>AlgoLens · Reasoning Studio</span><span>Built for understanding, not memorization.</span></footer>}
+      {!practice&&!match("/playground/")&&<footer className="app-footer"><span>{BRAND_NAME} · Reasoning Studio</span><span>{TAGLINE.join(" ")}</span></footer>}
     </div>
   </div>;
 }

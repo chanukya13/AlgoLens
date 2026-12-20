@@ -1,4 +1,4 @@
-# AlgoLens | Submission checklist
+# UntilBase | Submission checklist
 
 ## Silicon Valley Buildathon
 
@@ -7,7 +7,7 @@ Devpost closes on **December 15, 2026 at 11:45 pm EST**, which is **December 16 
 1. Confirm that each entrant is a student and meets the age and location requirements. Check the registration and team details on Devpost.
 2. Confirm the work is original to the event window, November 8 through December 15. Identify any prior components, credit reused code, tools and assets, and verify sharing permissions. Add each participant's actual contribution. Review the credits in DEVPOST.md.
 3. Explain the student problem and what you built and tested. Include a demo or visual walkthrough. The attached diagrams use real examples from the app. A short screen recording can make the interactions even clearer. See DEMO.md.
-4. [Open AlgoLens](https://algolens-dsa-lab.majorcoil32.chatgpt.site). Visitors need a Gmail-format account and password. The app opens immediately after signup. Include the walkthrough for judges who prefer viewing a demo without registration.
+4. [Open UntilBase](https://algolens-dsa-lab.majorcoil32.chatgpt.site). Visitors need a Gmail-format account and password. The app opens immediately after signup. Include the walkthrough for judges who prefer viewing a demo without registration.
 5. Confirm the live form's required fields and check all media permissions. A public Git repository and a particular video length are not specified on the event overview. Supply either if the form requests it. Review and submit on Devpost. Save the confirmation.
 
 ## Five-minute smoke test

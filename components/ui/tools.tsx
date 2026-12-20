@@ -1,4 +1,6 @@
 "use client";
+import Image from "next/image";
+import { BRAND_NAME } from "@/lib/brand";
 import {useState,useRef,useEffect,type ReactNode} from "react";
 import type {LucideIcon} from "lucide-react";
 
@@ -80,11 +82,8 @@ export function ToolMenu({name,icon:Icon,children,kind}:{name:string;icon:Lucide
   </div>;
 }
 export function Brand(){
-  return <><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" className="lens-sign">
-    <rect width="36" height="36" rx="10" fill="currentColor"/>
-    <g stroke="var(--mark)" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 25 18 9 27 25M12 20h12" fill="none"/>
-      <g fill="var(--mark)"><circle cx="18" cy="9.5" r="2.5"/><circle cx="9" cy="25" r="2.5"/><circle cx="27" cy="25" r="2.5"/></g>
-    </g>
-  </svg><span className="lens-name">Algo<span>Lens</span></span></>;
+  return <>
+    <Image src="/icon.svg" width={34} height={34} alt="" unoptimized className="site-logo"/>
+    <span className="site-name">{BRAND_NAME}</span>
+  </>;
 }

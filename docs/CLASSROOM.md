@@ -1,14 +1,14 @@
-# AlgoLens | A first DSA class
+# UntilBase | A first DSA class
 
 **A 12-minute demonstration for students and faculty**
 
 Students often know what answer a program prints but struggle to explain a single update. Ask them to predict a change, trace it, then reuse the idea on an unfamiliar input.
 
-[Open AlgoLens](https://algolens-dsa-lab.majorcoil32.chatgpt.site/) · [Learning path](https://algolens-dsa-lab.majorcoil32.chatgpt.site/algorithms/)
+[Open UntilBase](https://algolens-dsa-lab.majorcoil32.chatgpt.site/) · [Learning path](https://algolens-dsa-lab.majorcoil32.chatgpt.site/algorithms/)
 
 ## Before the session
 
-Use a projector or one phone per pair. Sign in before projecting. A new account needs a Gmail address and a separate AlgoLens password. No email confirmation is required. A shared lesson link opens the requested problem after sign-in. Students can follow along on paper without sharing any credentials.
+Use a projector or one phone per pair. Sign in before projecting. A new account needs a Gmail address and a separate UntilBase password. No email confirmation is required. A shared lesson link opens the requested problem after sign-in. Students can follow along on paper without sharing any credentials.
 
 ## Demonstrate one idea, then change the problem
 

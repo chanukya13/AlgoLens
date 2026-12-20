@@ -7,7 +7,7 @@ async function navigate(page:Page,name:string){
 }
 test("signed-in journey: language, prediction, experiment, debug, challenge, mastery, persisted map",async({page})=>{
  await page.goto("/");
- await expect(page.getByRole("heading",{name:/See the logic/})).toBeVisible();
+ await expect(page.getByRole("heading",{name:/Until the logic clicks/})).toBeVisible();
  await page.getByRole("link",{name:/Start learning/}).click();
  await page.getByRole("button",{name:"Searching",exact:true}).click();
  await page.locator('a[href="/algorithms/binary-search/"]').click();

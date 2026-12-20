@@ -82,7 +82,7 @@ const reverseText=exercise({
 const vowels=exercise({
  id:"count-vowels",name:"Count Vowels",description:"Count the English vowels in a string. Both uppercase and lowercase a, e, i, o and u count. Ignore consonants, spaces, punctuation and digits.",
  constraints:["0 to 24 printable ASCII characters","The letter y does not count as a vowel."],returns:"The number of vowel occurrences, including repeats.",
- presets:[sample("Mixed case","AlgoLens"),sample("No vowels","myth"),sample("Repeated","aAa"),sample("Empty string","")],
+ presets:[sample("Mixed case","UntilBase"),sample("No vowels","myth"),sample("Repeated","aAa"),sample("Empty string","")],
  intuition:"The counter equals the number of vowels in the part already scanned.",concept:"string-indexing",
  time:"O(n)",space:"O(1)",complexityNote:"Each character is checked against a fixed ten-character set, so the work per character is bounded.",
  technique:"Check each character against both cases of the vowel set.",alternatives:["Count unique letters only.","Assume that every letter is a vowel."],

@@ -19,4 +19,4 @@ const server=createServer((req,res)=>{
     const path=join(root,"404.html"); try{statSync(path);createReadStream(path).pipe(res);}catch{res.end("Not found. Run npm run build first.");}
   }
 });
-server.listen(port,()=>console.log(`AlgoLens production build: http://localhost:${port}`));
+server.listen(port,()=>console.log(`UntilBase production build: http://localhost:${port}`));

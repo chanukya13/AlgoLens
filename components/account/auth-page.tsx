@@ -1,4 +1,5 @@
 "use client";
+import { BRAND_NAME, TAGLINE } from "@/lib/brand";
 import {useEffect, useRef, useState, type ReactNode} from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -12,7 +13,7 @@ import {evaluatePassword, signupErrors, validGmail, normalizeGmail} from "@/lib/
 
 function readableError(e:unknown){
  const code=e&&typeof e==="object"&&"code" in e?String(e.code):"";
- if(["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email"].includes(code))return "Check your Gmail address and AlgoLens password, then try again.";
+ if(["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-email"].includes(code))return "Check your Gmail address and "+BRAND_NAME+" password, then try again.";
  if(code==="auth/email-already-in-use")return "Unable to create this account. Try signing in or resetting your password.";
  if(code==="auth/too-many-requests")return "Too many requests. Please wait before trying again.";
  if(code==="auth/network-request-failed")return "Couldn’t reach the sign-in service. Check your connection and try again.";
@@ -98,10 +99,10 @@ export function AuthPage({mode,destination="/"}:Props){
  const feedback=message?<div className="learning-feedback feedback-wrong" role="alert"><AlertCircle size={18}/><span>{message}</span></div>:
   notice?<div className="learning-feedback feedback-neutral" role="status"><Info size={18}/><span>{notice}</span></div>:null;
  return <div className="account-page">
-   <section className="account-form-panel" aria-label="AlgoLens account">
+   <section className="account-form-panel" aria-label={BRAND_NAME+" account"}>
     {identity&&validGmail(identity.email)?<>
       <h1>Your account</h1>
-      <div className="account-identity"><UserRound size={24}/><div><strong>{identity.email}</strong><span>Signed in to AlgoLens</span></div></div>
+      <div className="account-identity"><UserRound size={24}/><div><strong>{identity.email}</strong><span>Signed in to {BRAND_NAME}</span></div></div>
       <p className="account-description">Your learning progress is saved in this browser.</p>
       {feedback}
       <div className="learn-actions">
@@ -114,8 +115,8 @@ export function AuthPage({mode,destination="/"}:Props){
       {feedback}
       <Button variant="outline" disabled={busy} onClick={logout}>Sign out</Button>
     </>:<>
-      <h1>{signUp?"Create your account.":"Sign in to AlgoLens"}</h1>
-      <p className="account-description">{signUp?"Enter your Gmail address and choose a new password for AlgoLens. You can start learning right away.":"Use your Gmail address and AlgoLens password."}</p>
+      <h1>{signUp?"Create your account.":"Sign in to "+BRAND_NAME}</h1>
+      <p className="account-description">{signUp?"Enter your Gmail address and choose a new password for "+BRAND_NAME+". You can start learning right away.":"Use your Gmail address and "+BRAND_NAME+" password."}</p>
       {!auth.configured?<div className="learning-feedback feedback-neutral" role="status">Account access requires a Firebase connection. Contact the site owner.</div>:
        !auth.ready?<p role="status" className="learn-muted">Checking your session…</p>:null}
       <form className="account-form" onSubmit={e=>{e.preventDefault();void submit();}} noValidate>
@@ -143,7 +144,7 @@ export function AuthPage({mode,destination="/"}:Props){
        {feedback}
        <Button type="submit" size="lg" className="w-full" disabled={disabled}>{busy?"Please wait…":signUp?"Create account":"Sign in"}</Button>
       </form>
-      <p className="account-switch">{signUp?"Already have an account?":"New to AlgoLens?"} <Link href={signInLink(signUp?"login":"signup",target)}>{signUp?"Sign in":"Create account"}</Link></p>
+      <p className="account-switch">{signUp?"Already have an account?":"New to "+BRAND_NAME+"?"} <Link href={signInLink(signUp?"login":"signup",target)}>{signUp?"Sign in":"Create account"}</Link></p>
     </>}
    </section>
  </div>;
@@ -158,7 +159,7 @@ export function EntryFrame({children,themeButton}:{children:ReactNode;themeButto
    <main className="entry-content" id="main-content">
      <aside className="entry-illustration">
        <div className="entry-art"><Image src="/dsa-hero.webp" priority width={1440} height={810} alt="A binary tree, stack and linked list made of teal glass"/></div>
-       <h2>See the logic.<br/><span>Understand the why.</span></h2>
+       <h2>{TAGLINE[0]} <br/><span>{TAGLINE[1]}</span></h2>
        <p>Explore {orderedModels.length} problems across {topics.length} topics. Compare solutions and watch the code run one step at a time.</p>
      </aside>
      {children}

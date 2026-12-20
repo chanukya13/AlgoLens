@@ -15,7 +15,7 @@
  color-scheme:dark;
 }
 body{font-family:var(--body-face);font-feature-settings:"ss01";-webkit-font-smoothing:antialiased}
-h1,h2,h3,.lens-name{font-family:var(--heading-face)}
+h1,h2,h3,.site-name{font-family:var(--heading-face)}
 body :is(input,select,textarea,button){font-family:inherit}
 body .panel{border-radius:var(--panel-radius)}
 .app-shell{grid-template-columns:var(--nav-width) minmax(0,1fr)}
@@ -24,9 +24,8 @@ body .panel{border-radius:var(--panel-radius)}
 .nav-logo,.brand,.topbar,.sidebar-account,.route-label,.shell-tools,.question-actions,.account-icon,.icon-action,.tool-options button{display:flex;align-items:center}
 .nav-logo{padding:23px 22px 24px;justify-content:space-between}
 .nav-logo .brand,.compact-brand.brand,.entry-header .brand{padding:0;gap:10px}
-.lens-sign{color:hsl(var(--primary));flex:none}
-.lens-name{font-weight:740;font-size:1.32rem;line-height:1;letter-spacing:-.053em;color:hsl(var(--foreground))}
-.lens-name span{color:hsl(var(--primary))}
+.site-logo{flex:none;background:#000;border-radius:23%}
+.site-name{font-weight:740;font-size:1.32rem;line-height:1;letter-spacing:-.053em;color:hsl(var(--foreground))}
 .sidebar-body{padding:8px 13px 20px;min-height:0;flex:1;overflow-y:auto}
 .nav-item{gap:13px;min-height:42px;padding:10px 13px;border-radius:var(--control-radius);font-size:.9375rem;margin-bottom:4px;letter-spacing:-.015em;font-weight:510;flex-shrink:0}
 .sidebar .nav-item::before{display:none}
@@ -41,8 +40,8 @@ body .panel{border-radius:var(--panel-radius)}
 .route-label strong{padding-left:16px;border-left:1px solid hsl(var(--border));font-weight:580}
 .route-label .compact-brand{display:none}
 .sidebar-closed .compact-brand{display:flex}
-.compact-brand .lens-sign{width:26px;height:26px}
-.compact-brand .lens-name{font-size:1.08rem}
+.compact-brand .site-logo{width:26px;height:26px}
+.compact-brand .site-name{font-size:1.08rem}
 .nav-logo .mobile-dismiss,.topbar .nav-mobile-open{display:none}
 .shell-tools{gap:4px}
 .shell-tools{margin-left:auto}
@@ -78,9 +77,9 @@ body .panel{border-radius:var(--panel-radius)}
  .mobile-overlay{z-index:59}
  .tool-options{position:fixed;top:57px;right:10px}
  .shell-tools .account-icon{margin-left:3px}
- .entry-header .lens-name{font-size:1.22rem}
+ .entry-header .site-name{font-size:1.22rem}
 }
-@media(max-width:380px){.compact-brand .lens-sign{display:none}.shell-tools{gap:0}}
+@media(max-width:380px){.compact-brand.brand{gap:6px}.compact-brand .site-logo{width:23px;height:23px}.compact-brand .site-name{font-size:1rem}.shell-tools{gap:0}}
 @media(max-height:690px){
  .nav-logo{padding-block:14px}
  .sidebar-account{padding-block:8px}

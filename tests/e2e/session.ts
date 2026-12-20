@@ -22,7 +22,7 @@ export async function localAccount(page: Page) {
   });
   return {
     async enter(register=false){
-     await expect(page.getByRole("heading",{name:register?"Create your account.":"Sign in to AlgoLens"})).toBeVisible();
+     await expect(page.getByRole("heading",{name:register?"Create your account.":"Sign in to UntilBase"})).toBeVisible();
      if(new URL(page.url()).origin!=="http://127.0.0.1:3000")throw new Error("Tests require the isolated local server.");
      await page.getByLabel("Gmail address").fill(email);
      await page.getByLabel("Password",{exact:true}).fill("FixtureOnly5!");
