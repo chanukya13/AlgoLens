@@ -120,7 +120,7 @@ Repeated binary bounds are detected and stopped; the mutated Bubble Sort models 
 
 ### Progress and scoring
 
-The versioned localStorage repository (algolens-learning, version 2) validates events, migrates a supported version-1 correct/incorrect format, deduplicates event IDs and supports reset. The UI reports unavailable storage and falls back to in-memory progress. Browser-local progress survives reloads and navigation, not different browsers/origins. No inferred or simulated user activity is inserted.
+The [learning repository](../lib/learning/repository.ts) stores version 2 progress in `localStorage`. It validates events, migrates version 1 responses, removes duplicate event IDs and supports reset. The UI reports unavailable storage and falls back to in-memory progress. Progress survives reloads and navigation within the same browser profile and origin. No inferred or simulated user activity is inserted.
 
 Each real response is tagged with one or more concept IDs, source, session ID, stable question ID, outcome, and timestamp. Observations and skipped questions are visible but excluded from accuracy. A concept is unattempted without graded evidence, developing otherwise, and demonstrated only after ≥3 graded answers, ≥2 distinct question IDs and ≥75% accuracy over its most recent five graded responses. Two incorrect answers in those five flag recurring mistakes. Independent evidence is tracked separately.
 

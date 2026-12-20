@@ -1,6 +1,6 @@
 # Run and deploy UntilBase
 
-The [hosted app](https://algolens-dsa-lab.majorcoil32.chatgpt.site/) uses Firebase Authentication. A fresh checkout requires a Firebase project of your own to open the workspace. You can run the automated tests or [read the walkthrough](AlgoLens-Walkthrough.pdf) without signing in.
+UntilBase uses Firebase Authentication. A fresh checkout requires a Firebase project of your own to open the workspace. You can run the automated tests or [read the walkthrough](UntilBase-Walkthrough.pdf) without signing in.
 
 ## Set up sign-in
 
@@ -41,6 +41,10 @@ npm start
 Select Node.js 22.13 or newer and add all four public environment variables before building. Run `npm ci` and `npm run build`. Publish the complete `out/` directory on a host that supports directory indexes. On Vercel use the Next.js project import and static export configuration. Rebuild after any environment change.
 
 Keep the generated Monaco editor and WebAssembly runtimes in the deployed output. Production builds generate these assets from locked npm packages. Serve WebAssembly with the appropriate MIME type. Check a first run in all four languages on the actual host.
+
+## Changing the site address
+
+Keep the same Firebase project so existing accounts can sign in. Test the new address with an existing account before sharing it. Check the local drafts and progress on both addresses. The browser keeps this data separately for each origin. Students who need their earlier work should keep access to the original address and copy any code they want to take with them.
 
 ## Smoke test
 

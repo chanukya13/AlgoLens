@@ -1,6 +1,6 @@
 # UntilBase | Two-minute demo
 
-Use a separate demonstration profile for the recording. Show the sign-in screen first, then cut to the dashboard. Keep your email and password off camera. Use the visual walkthrough as a backup or as a guide. The suggested length is a presentation choice.
+Use a separate demonstration profile for the recording. Show the sign-in screen first, then cut to the dashboard. Keep your email and password off camera. Use the [visual walkthrough](UntilBase-Walkthrough.pdf) as a backup or as a guide. The suggested length is a presentation choice.
 
 | Time | What to show | What to say |
 | --- | --- | --- |

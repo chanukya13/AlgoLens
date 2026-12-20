@@ -2,7 +2,7 @@
 
 **Students predict the next step of an algorithm, see where a bug changes the result and test their own fix in code.**
 
-[Try UntilBase](https://algolens-dsa-lab.majorcoil32.chatgpt.site/) · [Visual walkthrough without sign-in](AlgoLens-Walkthrough.pdf) · [Source code](https://github.com/chanukya13/AlgoLens)
+[Visual walkthrough without sign-in](UntilBase-Walkthrough.pdf) · [Source code](https://github.com/chanukya13/Untilbase)
 
 ## Inspiration
 
