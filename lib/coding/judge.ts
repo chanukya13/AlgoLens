@@ -5,23 +5,23 @@ import {signature} from "./starters.ts";
 
 const nodeOutput=(id:ModelId)=>id==="linked-list"||id==="remove-list-value";
 const stringOutput=(id:ModelId)=>["reverse-string","reverse-vowels","adjacent-pairs"].includes(id);
-function invocation(id:ModelId,lang:Language,item:Input){
+function invocation(id:ModelId,lang:Language,item:Input,standalone=false){
   const fn=signature(id,lang).name;
   const args=[listProblems.has(id)?"head":"a"];
   if(item.parameter!==undefined)args.push(String(item.parameter));
   if(id==="recursive-count"||id==="recursion")args.push("0");
   const instance={java:"new Solution().",cpp:"Solution().",python:"Solution().",javascript:""};
-  return instance[lang]+fn+"("+args.join(", ")+")";
+  return (standalone?"":instance[lang])+fn+"("+args.join(", ")+")";
 }
 function literal(id:ModelId,{array}:Input){
   if(textProblems.has(id))return JSON.stringify(String.fromCharCode(...array));
   if(scalarProblems.has(id))return String(array[0]);
   return JSON.stringify(array);
 }
-function python(id:ModelId,item:Case,tag:string){
+function python(id:ModelId,item:Case,tag:string,lesson=false){
   const lines=["a = "+literal(id,item)];
   if(listProblems.has(id))lines.push("head = None","original = []","for v in reversed(a):","    head = Node(v, head)","    original.append(head)");
-  lines.push("answer = "+invocation(id,"python",item));
+  lines.push("answer = "+invocation(id,"python",item,lesson));
   if(nodeOutput(id))lines.push("node, answer = answer, []","while node is not None:",
     "    if len(answer) >= len(a): raise ValueError('Cycle or extra node in the returned list')",
     ...(id==="linked-list"?["    if node is not original[len(answer)]: raise ValueError('Reverse the existing links and return the new head')"]:[]),
@@ -45,10 +45,10 @@ function javascript(id:ModelId,item:Case,tag:string){
   lines.push('console.log("\\n'+tag+'" + JSON.stringify(answer));',"}");
   return lines.join("\n");
 }
-function java(id:ModelId,item:Case,tag:string){
+function java(id:ModelId,item:Case,tag:string,lesson=false){
   const init=scalarProblems.has(id)?"int a = "+literal(id,item):textProblems.has(id)?"String a = "+literal(id,item):"int[] a = {"+item.array.join(",")+"}";
   const lines=["{",init+";"];
-  if(listProblems.has(id))lines.push("Node head = null; Node[] original=new Node[a.length]; for(int i=a.length-1;i>=0;i--){Node n = new Node(a[i]); n.next=head; original[i]=head=n;}");
+  if(listProblems.has(id))lines.push("Node head = null; Node[] original=new Node[a.length]; for(int i=a.length-1;i>=0;i--){Node n = "+(lesson?"new Node(); n.value=a[i];":"new Node(a[i]);")+" n.next=head; original[i]=head=n;}");
   const call=invocation(id,"java",item);
   const resultType=signature(id,"java").header.split(" "+signature(id,"java").name+"(")[0].replace(/^public /,"");
   lines.push(id==="bubble-sort"?call+"; int[] answer=a;":resultType+" answer = "+call+";");
@@ -70,11 +70,11 @@ function java(id:ModelId,item:Case,tag:string){
   lines.push('System.out.println("\\n'+tag+'"+('+out+'));',"}");
   return lines.join("\n");
 }
-function cpp(id:ModelId,item:Case,tag:string){
+function cpp(id:ModelId,item:Case,tag:string,lesson=false){
   const init=scalarProblems.has(id)?"int a = "+literal(id,item):textProblems.has(id)?"std::string a = "+literal(id,item):"std::vector<int> a = {"+item.array.join(",")+"}";
   const lines=["{",init+";"];
   if(listProblems.has(id))lines.push("std::vector<Node> original(a.size()); Node* head = nullptr; for(int i=(int)a.size()-1;i>=0;--i){ original[i].value=a[i]; original[i].next=head; head=&original[i]; }");
-  const call=invocation(id,"cpp",item);
+  const call=invocation(id,"cpp",item,lesson);
   lines.push(id==="bubble-sort"?call+"; auto &answer=a;":"auto answer = "+call+";");
   if(nodeOutput(id))lines.push('std::vector<int> values; while(answer){ if(values.size()>=a.size()){std::cerr<<"Cycle or extra node in the returned list";return 1;}',
     id==="linked-list"?'if(answer!=&original[a.size()-1-values.size()]){std::cerr<<"Reverse the existing links and return the new head";return 1;}':"",
@@ -92,11 +92,13 @@ function cpp(id:ModelId,item:Case,tag:string){
 
 // One compilation per attempt. No expected values are included in the program.
 // Nonce-tagged records keep student println/log output separate from returns.
-export function buildProgram(id:ModelId,lang:Language,source:string,cases:Case[],nonce:string){
+export function buildProgram(id:ModelId,lang:Language,source:string,cases:Case[],nonce:string,style:"practice"|"lesson"="practice"){
   if(!/^[a-zA-Z0-9-]+$/.test(nonce))throw Error("Invalid run identifier.");
-  const body=cases.map((item,index)=>({java,cpp,python,javascript})[lang](id,item,"@"+nonce+"."+index+"=")).join("\n");
+  // Lesson snippets use free functions in Python and C++, and some Java
+  // examples declare their own nested Node type inside the solution class.
+  const body=cases.map((item,index)=>({java,cpp,python,javascript})[lang](id,item,"@"+nonce+"."+index+"=",style==="lesson")).join("\n");
   const driver={
-    java:"class Main {\n public static void main(String[] args) throws Exception {\n"+body+"\n }\n}",
+    java:"class Main"+(style==="lesson"?" extends Solution":"")+" {\n public static void main(String[] args) throws Exception {\n"+body+"\n }\n}",
     cpp:"#include <iostream>\n#include <vector>\nint main(){\n"+body+"\nreturn 0;\n}",
     python:"import json as _json\n"+body,
     javascript:body

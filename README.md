@@ -25,12 +25,19 @@ The lesson is simple. Every unsuccessful comparison must shrink the remaining se
 
 | Area | Learning activity |
 | --- | --- |
-| [Learn](https://untilbase.vercel.app/algorithms/) | Explore 80 problems across 16 topics and compare 173 approaches. Follow the highlighted line, diagram, variables and explanation as one step. |
-| Prediction mode | Commit to the next pointer, decision or sum before seeing the answer. Rewind to check the reasoning. |
-| Debug and What-If Lab | Compare a reference algorithm with a supported change. Investigate the first difference and look for a small failing input. |
+| [Learn](https://untilbase.vercel.app/algorithms/) | Explore 80 problems across 16 topics and compare 173 approaches. Follow the highlighted line and diagram. Turn on **Read aloud** to hear the calculation, branch and explanation. |
+| Prediction mode | Predict the next pointer, decision or sum. With narration on, hear the question first and the verdict and reasoning after submitting. |
+| [What-If Lab](https://untilbase.vercel.app/what-if/) | Edit the full function beside the original, compare outputs and replay simple conditions and numeric updates. |
+| Debug | Investigate the first difference in a guided example and look for a small failing input. |
 | [Practice](https://untilbase.vercel.app/problems/) | Complete a starter method, run examples or custom cases, and submit against the full problem test set. |
 | [Playground](https://untilbase.vercel.app/playground/) | Run a complete console program with standard input and inspect output or errors. |
 | Challenges, Mastery and Progress | Justify an approach, answer questions without hints and revisit concepts behind repeated mistakes. |
+
+## Try your own change
+
+Open **What-If Lab**, choose **Sum the Digits**, and select **Restore original**. In the right editor, change `while (n > 0)` to `while (n > 50)` in Java. Keep both inputs at `307`. Select **Compare executions**. The original returns 10. The edit returns 7 because the loop stops as soon as `n` becomes 30. Choose **Trace my edits** to compare those checks. On phones, choose **Modified** to use the whole width for editing, then **Both** to compare.
+
+**Read aloud** is optional and uses the device’s browser speech service. Playback waits for each spoken step to finish. The voice depends on your browser and installed voices.
 
 ## What testing changed
 
@@ -55,6 +62,7 @@ A local build without Firebase settings keeps the sign-in gate closed. You can r
 | `npm test` | Check algorithm outputs, trace consistency, playback, grading and account flows. |
 | `npm run typecheck` | Check the TypeScript project. |
 | `npm run verify:practice` | Run reference solutions for all 80 exercises in each of the four language runtimes. |
+| `npm run verify:practice -- --lab` | Run the first example for each editable lesson in all four language runtimes. |
 | `npm run build` | Create the static site in `out/`. |
 | `npm start` | Serve the production build locally. |
 
@@ -65,8 +73,8 @@ In the reviewed release, **244 automated tests passed**. The practice verificati
 - **Interface** uses Next.js App Router, TypeScript, Tailwind CSS, shadcn-style components, Lucide and Monaco Editor.
 - **Lesson playback** uses immutable TypeScript snapshots. The code highlight, visualization and explanation all read from the same step. Rewinding restores that exact state.
 - **Code execution** runs student programs in browser workers using WebAssembly. Practice checks returned values. Playground displays console output. First use downloads the selected runtime.
-- **Feedback** uses trace-derived questions and explicit scoring rules. Debug covers 83 predefined changes. Arbitrary student programs receive execution results and test feedback without a generated line-by-line trace.
-- **Accounts** use Firebase Authentication. The browser saves drafts and progress separately for each account and site address. They stay on the device and browser where you created them.
+- **Feedback** uses trace-derived questions and explicit scoring rules. Debug covers 83 predefined changes. What-If runs custom edits in the selected language. Its optional replay records selected checks and values, with up to 240 observations per side.
+- **Accounts** use Firebase Authentication. The browser saves practice drafts and progress separately for each account and site address. What-If edits last only for the current visit to the lab. They stay on the device and browser where you created them.
 
 ## Credits
 

@@ -8,6 +8,7 @@ import "./entry.css";
 import "./coding.css";
 import "./appearance.css";
 import "./workbench.css";
+import "./experiment.css";
 import { AppShell } from "@/components/app-shell";
 export const metadata: Metadata = { title:{default:BRAND_NAME+" — "+TAGLINE.join(" "),template:"%s · "+BRAND_NAME}, description:"Learn algorithmic reasoning with visual traces, four programming languages, prediction, counterexamples, experiments and independent mastery." };
 export default function RootLayout({children}:{children:React.ReactNode}) {

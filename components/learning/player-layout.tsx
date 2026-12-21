@@ -61,7 +61,8 @@ export function usePlayerLayout(){
  return {layout,choose,expanded,player,button,focusPlayback,paused,
   toggle:()=>expanded?close():setExpanded(true)};
 }
-export function LayoutTools({layout,choose,expanded,button,toggle,title}:{
+export function LayoutTools({layout,choose,expanded,button,toggle,title,children}:{
+ children?:React.ReactNode;
  layout:Layout;choose:(layout:Layout)=>void;expanded:boolean;
  button:RefObject<HTMLButtonElement|null>;toggle:()=>void;title:string;
 }){
@@ -70,6 +71,7 @@ export function LayoutTools({layout,choose,expanded,button,toggle,title}:{
    <div className="layout-choices" role="group" aria-label="Player layout">
     {layouts.map(({id,name,icon:Icon,hint})=><button type="button" title={hint} aria-label={name} aria-pressed={layout===id} key={id} onClick={()=>choose(id)}><Icon size={15}/>{name}</button>)}
    </div>
+   {children}
    <button type="button" ref={button} className="player-expand" onClick={toggle} title={expanded?"Exit focus view":"Expand player"} aria-label={expanded?"Exit focus view":"Expand player"}>
      {expanded?<Minimize2 size={17}/>:<Expand size={17}/>}<span>{expanded?"Exit":"Expand"}</span>
    </button>
