@@ -18,7 +18,9 @@
 }
 @media(max-width:360px){
  .trace-studio .layout-choices button{font-size:11px}
- .problem-title .workspace-complexity{min-width:0;flex-wrap:wrap;gap:7px}
+ .problem-title .workspace-complexity{max-width:100%;min-width:0;flex-wrap:wrap;gap:6px}
+ .problem-title .workspace-complexity span+span{padding-left:6px}
+ .problem-title .workspace-complexity a{padding-inline:8px}
 }
 
 /* What-If keeps the reference and edit aligned, including on touch devices. */
@@ -85,7 +87,7 @@
  .experiment-page .lab-config>.learn-body,.custom-result .learn-body{padding:12px}
  .experiment-page .module-links{gap:6px}
  .experiment-page .module-links a{padding-inline:7px;font-size:12px}
- .experiment-page .lab-selectors{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+ .experiment-page .lab-selectors{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:end}
  .experiment-page .lab-selectors label:last-child{grid-column:1/-1}
  .experiment-page .lab-selectors select{padding-inline:6px;font-size:14px}
  .experiment-page .field-label{font-size:12px}
