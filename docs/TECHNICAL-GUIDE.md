@@ -61,7 +61,7 @@ Changing the method starts a fresh paused trace and prediction session on the cu
 
 On phones **Play** opens a focused player. **Expand** does the same on demand. Try **Balanced**, **Code first** or **Visual first** while running. They rearrange a single mounted player so the step and playback speed stay intact. Your layout is remembered locally. Exit pauses the trace. Desktop and landscape support side-by-side panels. Tall data structures, long arrays, variable lists and long explanations can scroll within their own panels on small screens.
 
-The debugger, What-If Lab and assessments keep their original reference implementations and curated mutations. Some long inner scans group repeated operations into one explained frame. Layout and trace storage never count toward an algorithm's complexity.
+The debugger and assessments use the reference implementations and curated mutations. What-If also supports custom edits. Some long inner scans group repeated operations into one explained frame. Layout and trace storage never count toward an algorithm's complexity.
 
 ## Run locally
 
@@ -94,10 +94,14 @@ The build copies Monaco files into public/monaco/vs from the installed package. 
 | /playground/ | Multi-language code editor, standard input and console output |
 | /algorithms/ | Search, filter and open 80 workspaces with optional Prediction Mode |
 | /debug/ | Bounded counterexample search, manual test input, minimization, first divergence and diagnosis |
-| /what-if/ | Original and modified inputs/parameters/template mutation; synchronized trace comparison |
+| /what-if/ | Edit the entire function next to its reference, compare inputs and outputs, and replay decisions |
 | /practice/ | 25 curated selection scenarios with required reasoning and valid alternative approaches |
 | /mastery/ | Five independent objective questions per algorithm, varied deterministic retakes and score report |
 | /misconceptions/ | 22-concept map, evidence counts, recommendations, trends and reset |
+
+### Voice playback
+
+Read aloud starts off. The step narration uses the calculation and branch taken in the same snapshot as the diagram. In Prediction mode, only the question and its options are spoken until submission or skip. Pausing, moving the timeline, changing the input or leaving the page cancels the current speech. Playback waits for the visual duration and speech completion. A missing or stalled browser voice falls back to text and normal playback.
 
 ### Prediction Mode
 
@@ -105,7 +109,11 @@ At up to six meaningful transitions per trace, playback pauses on the current fr
 
 ### Safe debugging and experiments
 
-Debug and What-If use controlled TypeScript mutations of the lesson templates. Use Practice or Playground to execute your own code.
+Debug and the built-in What-If examples use controlled TypeScript mutations. The complete source stays visible in both What-If panes. Only an exact match to the original or a preset can use its guided trace.
+
+For custom edits, the existing lesson runner computes the reference result and validates the inputs. The modified function runs in a disposable WebAssembly worker with the Practice driver, execution limits and output guards. Keep the function name and parameters. The lab shows both outputs and identifies different inputs separately. Changing the code or inputs clears previous results and stops any active worker. Edits are held in memory per language and lesson while the lab is open.
+
+**Trace my edits** starts a separate run of each function with probes for single-line conditions and simple numeric assignments. A probe records its source line, name and observed value. Replay pairs up to 240 observations per side in execution order and highlights the first difference in names or values. These are partial observations. They can miss operations in nested expressions, compound statements, custom types or multiline conditions. A replay with a different returned value or a compilation error is discarded. The original comparison stays available.
 
 - Binary Search: low = mid; low < high.
 - Bubble Sort: i < end - 1; i <= end.

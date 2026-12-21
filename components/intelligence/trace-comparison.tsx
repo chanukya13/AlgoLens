@@ -1,5 +1,7 @@
 "use client";
-import { useMemo,useState,useReducer,useEffect,type CSSProperties } from "react";
+import { useMemo,useState,useReducer,type CSSProperties } from "react";
+import {useReadAloud,VoiceButton} from "@/components/learning/read-aloud";
+import {compareSpeech,describeStep} from "@/lib/learning/narration";
 import { createPlayback,playbackReducer,stepDuration } from "@/lib/playback";
 import { Play,Pause,GitCompareArrows, SkipBack, SkipForward, RotateCcw, AlertTriangle, CheckCircle2, Code2 } from "lucide-react";
 import { useWorkspacePreferences } from "@/components/workspace-preferences";
@@ -39,14 +41,17 @@ export function TraceComparison({id,left,right,variant,reason}:{id:AlgorithmId;l
  const leftStep=left.status==="ok"?left.trace.steps[Math.min(index,left.trace.steps.length-1)]:null;
  const rightStep=right.status==="ok"?right.trace.steps[Math.min(index,right.trace.steps.length-1)]:null;
  const duration=Math.max(stepDuration(leftStep),stepDuration(rightStep));
- useEffect(()=>{
-   if(!playing)return;
-   const timer=setTimeout(()=>{
+ function describe(run:Execution,change:VariantId){
+   if(run.status==="invalid")return run.message;
+   const step=run.trace.steps[index];
+   return step?describeStep(run.trace,step,variantCode(id,change,language),getVariant(change)?.lineId===step.lineId):"";
+ }
+ const voice=useReadAloud({
+   text:compareSpeech(describe(left,"reference"),describe(right,variant)),index,playing,duration,advance:()=>{
      if(index+1===size-1)setManualStep(true);
      dispatch({type:"tick"});
-   },duration);
-   return ()=>clearTimeout(timer);
- },[playing,index,size,duration]);
+   }
+ });
  const differences=new Set<string>();
  if(leftStep&&rightStep)for(const name of new Set([...Object.keys(leftStep.variables),...Object.keys(rightStep.variables)]))if(leftStep.variables[name]!==rightStep.variables[name])differences.add(name);
  return <section className="comparison-region">
@@ -63,6 +68,7 @@ export function TraceComparison({id,left,right,variant,reason}:{id:AlgorithmId;l
        dispatch({type:"next"});
      }}><SkipForward size={18}/></Button>
      {divergence&&<Button variant="secondary" onClick={()=>seek(divergence.index)}>Jump to divergence · {divergence.index+1}</Button>}
+     <VoiceButton voice={voice}/>
     </div>
     <input className="comparison-slider" aria-label="Comparison step" type="range" min={0} max={size-1} value={index} onChange={e=>seek(Number(e.target.value))} disabled={size===1}/>
     <p className="learn-muted">Both runs advance one step at a time. Amber marks different values. A finished run stays on its last step.</p>

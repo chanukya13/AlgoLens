@@ -11,6 +11,8 @@ import type {Approach} from "@/lib/algorithms/approaches/kit";
 import {TopicPrimer,LessonFooter} from "./path-guide";
 import {ApproachPicker} from "./approach-picker";
 import {LayoutTools,usePlayerLayout} from "./player-layout";
+import {useReadAloud,VoiceButton} from "./read-aloud";
+import {describePrediction,describeStep} from "@/lib/learning/narration";
 import { getAlgorithm } from "@/lib/algorithms";
 import { parseLessonInput,formatLessonInput } from "@/lib/algorithms/foundations";
 import { parseParameter } from "@/lib/algorithms/trace";
@@ -69,16 +71,17 @@ export function AlgorithmWorkspace({id}:{id:string}){
     setFeedback(response===null?"skipped":gradeQuestion(pending,response));
     dispatch({type:"pause"});
   }
-  useEffect(()=>{
-    if(!playback.playing)return;
-    if(blocked){dispatch({type:"pause"});return;}
-    const timer=setTimeout(()=>{
-      // The reducer stops on the last step. Still write out its return value.
+  const narration=dirty?"":visibleQuestion?describePrediction(visibleQuestion,feedback):describeStep(trace,step,source);
+  const voice=useReadAloud({
+    text:narration,index:step.index,playing:playback.playing&&!blocked,
+    duration:duration/playback.speed,speed:playback.speed,advance:()=>{
       if(playback.index+1===last)setManualWrite(true);
       dispatch({type:"tick"});
-    },duration/playback.speed);
-    return()=>clearTimeout(timer);
-  },[playback.playing,playback.speed,playback.index,last,blocked,duration]);
+    }
+  });
+  useEffect(()=>{
+    if(blocked&&playback.playing)dispatch({type:"pause"});
+  },[blocked,playback.playing]);
   function run(arrayText:string,paramText:string,selected:Approach=method){
     setManualWrite(false);
     dispatch({type:"pause"});
@@ -156,7 +159,9 @@ export function AlgorithmWorkspace({id}:{id:string}){
       <div ref={player} className="trace-studio" data-layout={layout}
         data-guided={!!step.work} data-writing={!blocked&&(manualWrite||playback.playing)}
         style={{"--ink-time":inkTime+"ms"} as CSSProperties} data-expanded={expanded} role={expanded?"dialog":"region"} aria-modal={expanded||undefined} aria-label={problem.name+" playback"}>
-      <LayoutTools layout={layout} choose={choose} button={button} expanded={expanded} toggle={toggle} title={method.title}/>
+      <LayoutTools layout={layout} choose={choose} button={button} expanded={expanded} toggle={toggle} title={method.title}>
+        <VoiceButton voice={voice}/>
+      </LayoutTools>
       <section className="panel playback-panel" aria-label="Execution playback">
         <div className="playback-top"><span className="small-count" aria-label={"Step "+(step.index+1)+" of "+trace.steps.length}>{step.index+1}<span>/{trace.steps.length}</span></span><span className="step-status"><span className={`release-dot ${step.terminal?"completed-dot":""}`}/>{dirty?"Input pending":step.terminal?"Completed":playback.playing?"Playing":"Paused"}<span className="text-muted-foreground font-normal"> · Step <strong className="text-foreground">{step.index+1}</strong> / {trace.steps.length}</span></span>
         <div className="playback-buttons">
